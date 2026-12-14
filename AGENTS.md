@@ -1,5 +1,7 @@
 # Interview Prep
 
+**Agent work split:** Codex CLI and Antigravity do the building, split by task complexity; Claude plans and reviews; any subagent or session starts on Sonnet and moves to Opus only for a complex task.
+
 A local-first interview-preparation engine with a public course and optional private packs. It renders chapters, concept diagrams, readings, exercises, spoken answers, question banks and glossaries. One private pack can be used per interview process (company, role, round); shared chapters live in `core/`.
 
 The public Pages course is the canonical general product, with optional per-user
