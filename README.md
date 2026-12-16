@@ -8,7 +8,7 @@ Every numbered public lesson has its own view, with a canonical chapter/lesson l
 
 Progress is self-recorded learning evidence, not mastery, a credential or a prediction of interview success. Reading budgets are editorial estimates unless a resource explicitly gives a publisher duration.
 
-Private packs are excluded from the public build. The GitHub Pages site builds only `packs/course` into `public-dist/`; it does not scan or upload the local `dist/` directory.
+Private packs are excluded from the public build. The canonical public course is published at **https://ylnhari.github.io/learn/interview/** (built from `packs/course` with `python engine/public_build.py --output-dir ../learn/interview --public-sync-config config/public-sync.json`); it never scans or uploads `dist/`. On merges to `main`, `interview-prep` still builds and validates `public-dist/`, while its GitHub Pages deploys only `redirect-dist/` redirects to the new URL.
 
 **What a page gives you**
 
@@ -19,15 +19,16 @@ Private packs are excluded from the public build. The GitHub Pages site builds o
 
 ## See it online
 
-The public course and roadmap are published from this repository with GitHub Pages: **https://ylnhari.github.io/interview-prep/**. A reviewed merge to `main` runs the static Pages workflow; pull requests receive secret-free checks first. The site remains useful without sign-in. When its explicitly public Firebase configuration is included, each visitor may opt into Google sign-in and sync their compact progress document. No private interview pack is part of the Pages artifact, and deployment never migrates, clears or writes user progress.
+The canonical public course and roadmap live at **https://ylnhari.github.io/learn/interview/** (built into `../learn/interview` with `--output-dir ../learn/interview`). A reviewed merge to `main` still builds and validates `public-dist/`, while GitHub Pages for the old `interview-prep` site deploys only `redirect-dist/` redirects (`index.html`, `course.html`, `404.html`) to the Learn location; pull requests receive secret-free checks first. The site remains useful without sign-in. When its explicitly public Firebase configuration is included, each visitor may opt into Google sign-in and sync their compact progress document. No private interview pack is part of the public artifact, and deployment never migrates, clears or writes user progress.
 
 ## Quick start
 
 ```
 python engine/roadmap.py            # local workflow: builds available packs under packs/ plus dist/index.html
 python engine/public_build.py       # public workflow: builds only packs/course into public-dist/
-# Optional public-only Firebase web config; omit this for a fully working guest build.
-python engine/public_build.py --public-sync-config config/public-sync.json
+# Publish into Learn with optional public-only Firebase web config; omit --public-sync-config for a guest build.
+python engine/public_build.py --output-dir ../learn/interview --public-sync-config config/public-sync.json
+python engine/public_build.py --redirects-only --output-dir redirect-dist
 python engine/serve.py              # loopback server; prints http://127.0.0.1:<port>/
 node engine/check.js dist/course.html
 node engine/test_io.js               # progress export/import round-trip
@@ -63,7 +64,8 @@ core/      library.js + one file per track — the shared chapters (window.PREP_
 packs/     _template/  course/  <your private packs, ignored>
 docs/      content-schema.md
 dist/      local built pages (ignored)
-public-dist/ allowlisted GitHub Pages artifact
+public-dist/ allowlisted public course validation build
+redirect-dist/ redirect-only GitHub Pages artifact for the old interview-prep URL
 local/     machine-specific notes (ignored)
 ```
 

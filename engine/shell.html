@@ -17,7 +17,7 @@
     --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
     --measure: none;   /* one width rule: every block fills the content column */
     --rail-w: 272px;
-    --header-clearance: 84px;
+    --header-clearance: calc(84px + var(--site-bar-h, 0px));
     color-scheme: light;
   }
   @media (prefers-color-scheme: dark) {
@@ -54,7 +54,7 @@
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
   /* header */
-  header.top { position: sticky; top: 0; z-index: 20; background: var(--bg); border-bottom: 1px solid var(--border); }
+  header.top { position: sticky; top: var(--site-bar-h, 0px); z-index: 20; background: var(--bg); border-bottom: 1px solid var(--border); }
   .top-inner { max-width: 1680px; margin: 0 auto; padding: 10px 20px; display: flex; align-items: center; gap: 8px 14px; flex-wrap: wrap; }
   .home { flex: none; font-family: var(--font-mono); font-size: 11px; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-dim); text-decoration: none; padding: 5px 9px 5px 0; border-right: 1px solid var(--border); white-space: nowrap; }
   .home:hover { color: var(--accent); }
@@ -101,7 +101,7 @@
   @media (max-width: 940px) { .shell { grid-template-columns: minmax(0, 1fr); padding: 14px; } }
 
   /* rail: course outline */
-  .rail { position: sticky; top: 62px; max-height: calc(100vh - 76px); overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding-right: 4px; scrollbar-width: thin; scrollbar-color: var(--surface-3) transparent; }
+  .rail { position: sticky; top: calc(62px + var(--site-bar-h, 0px)); max-height: calc(100vh - 76px - var(--site-bar-h, 0px)); overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding-right: 4px; scrollbar-width: thin; scrollbar-color: var(--surface-3) transparent; }
   .rail > * { flex: none; }
   .continue { background: var(--accent-weak); color: var(--accent-ink); border: 0; border-radius: 12px; padding: 10px 13px; font: inherit; font-size: 12.5px; text-align: left; width: 100%; cursor: pointer; }
   .continue:hover { filter: brightness(1.04); }
@@ -139,7 +139,7 @@
     .rail { position: static; max-height: none; }
     .menu { display: inline-block; }
     .rail { display: none; }
-    body.menu-open .rail { display: flex; position: fixed; inset: 0; z-index: 30; background: var(--bg); padding: 16px; overflow-y: auto; max-height: none; }
+    body.menu-open .rail { display: flex; position: fixed; inset: var(--site-bar-h, 0px) 0 0 0; z-index: 30; background: var(--bg); padding: 16px; overflow-y: auto; max-height: none; }
     body.menu-open .book { display: none; }
   }
 
@@ -438,7 +438,7 @@ body.public-course .continue { border-radius:4px; }
 .lesson-completion { margin-top:28px; }
 body.public-course .chnav { border-top:1px solid var(--border); padding-top:20px; }
 body.public-course .navbtn { border:0; border-radius:4px; text-decoration:none; }
-@media(max-width:940px) { body.public-course .shell { grid-template-columns:minmax(0,1fr); gap:0; } body.public-course.menu-open .rail { top:0; max-height:100dvh; } }
+@media(max-width:940px) { body.public-course .shell { grid-template-columns:minmax(0,1fr); gap:0; } body.public-course.menu-open .rail { top:var(--site-bar-h, 0px); max-height:calc(100dvh - var(--site-bar-h, 0px)); } }
 @media(max-width:540px) { body.public-course .shell { padding:16px; } .lesson-page h1 { font-size:24px; } }
 </style>
 
@@ -523,10 +523,16 @@ window.PREP_IO = (function () {
   var topHeader = document.querySelector('header.top');
   function updateHeaderClearance() {
     if (!topHeader) return;
-    document.documentElement.style.setProperty('--header-clearance', Math.ceil(topHeader.getBoundingClientRect().height + 12) + 'px');
+    var siteBar = document.querySelector('.site-bar');
+    var siteBarH = siteBar ? siteBar.getBoundingClientRect().height : 0;
+    if (!siteBarH && window.getComputedStyle) {
+      siteBarH = parseFloat(window.getComputedStyle(document.documentElement).getPropertyValue('--site-bar-h')) || 0;
+    }
+    document.documentElement.style.setProperty('--header-clearance', Math.ceil(siteBarH + topHeader.getBoundingClientRect().height + 12) + 'px');
   }
   if (topHeader) {
     updateHeaderClearance();
+    document.addEventListener('DOMContentLoaded', updateHeaderClearance);
     if (window.ResizeObserver) { var headerObserver = new window.ResizeObserver(updateHeaderClearance); headerObserver.observe(topHeader); }
     else window.addEventListener('resize', updateHeaderClearance);
   }

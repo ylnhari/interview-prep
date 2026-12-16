@@ -52,7 +52,12 @@ class PublicBuildTests(unittest.TestCase):
             self.assertIn('<title>ML and AI engineering | Course paths</title>', index)
             self.assertIn('<meta name="viewport" content="width=device-width,initial-scale=1">', course)
             self.assertEqual(index.count('name="viewport"'), 1)
-            self.assertIn('rel="canonical" href="https://ylnhari.github.io/interview-prep/course.html"', course)
+            self.assertIn('rel="canonical" href="https://ylnhari.github.io/learn/interview/course.html"', course)
+            self.assertIn('rel="canonical" href="https://ylnhari.github.io/learn/interview/"', index)
+            self.assertIn('<link rel="stylesheet" href="../assets/site.css">', course)
+            self.assertIn('<script src="../assets/site.js"></script>', course)
+            self.assertIn('<link rel="stylesheet" href="../assets/site.css">', index)
+            self.assertIn('<script src="../assets/site.js"></script>', index)
             self.assertNotIn("window.PREP_CLOUD_CONFIG=", course)
             self.assertNotIn("window.PREP_CLOUD_CONFIG=", index)
             self.assertIn("window.PREP_PUBLIC_PROGRESS =", course)
@@ -62,7 +67,10 @@ class PublicBuildTests(unittest.TestCase):
                                 index.split('name="description" content="', 1)[1].split('"', 1)[0])
             self.assertNotIn("another-pack", "".join(p.read_text(encoding="utf-8") for p in output.iterdir()))
             self.assertEqual((output / "robots.txt").read_text(encoding="ascii"),
-                             "User-agent: *\nAllow: /\nSitemap: https://ylnhari.github.io/interview-prep/sitemap.xml\n")
+                             "User-agent: *\nAllow: /\nSitemap: https://ylnhari.github.io/learn/interview/sitemap.xml\n")
+            sitemap = (output / "sitemap.xml").read_text(encoding="utf-8")
+            self.assertIn("<loc>https://ylnhari.github.io/learn/interview/</loc>", sitemap)
+            self.assertIn("<loc>https://ylnhari.github.io/learn/interview/course.html</loc>", sitemap)
 
     def test_unexpected_output_is_rejected_before_build(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -217,6 +225,80 @@ class PublicBuildTests(unittest.TestCase):
                 public_build.main(["--output-dir", str(output), "--public-sync-config", str(config_path)])
             self.assertEqual(build.call_args.kwargs["output_dir"], str(output))
             self.assertEqual(build.call_args.kwargs["public_sync_config_path"], str(config_path))
+
+    def test_custom_base_url_and_sibling_output_dir(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            root = base / "repo"
+            output, builder = self.fixture(root)
+            target = base / "learn" / "interview"
+            with mock.patch.object(public_build.subprocess, "check_call", side_effect=builder):
+                public_build.build_public(
+                    root=root,
+                    output_dir=target,
+                    base_url="https://example.test/portal/interview",
+                )
+            self.assertEqual(set(p.name for p in target.iterdir()), public_build.PUBLIC_FILES)
+            course = (target / "course.html").read_text(encoding="utf-8")
+            index = (target / "index.html").read_text(encoding="utf-8")
+            self.assertIn('rel="canonical" href="https://example.test/portal/interview/course.html"', course)
+            self.assertIn('rel="canonical" href="https://example.test/portal/interview/"', index)
+            self.assertEqual((target / "robots.txt").read_text(encoding="ascii"),
+                             "User-agent: *\nAllow: /\nSitemap: https://example.test/portal/interview/sitemap.xml\n")
+            sitemap = (target / "sitemap.xml").read_text(encoding="utf-8")
+            self.assertIn("<loc>https://example.test/portal/interview/</loc>", sitemap)
+            self.assertIn("<loc>https://example.test/portal/interview/course.html</loc>", sitemap)
+            self.assertFalse(output.exists())
+
+    def test_redirects_only_build_writes_three_small_redirect_pages(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.fixture(root)
+            redirect_dir = root / "redirect-dist"
+            public_build.main(["--redirects-only", "--output-dir", str(redirect_dir)])
+            self.assertEqual(set(p.name for p in redirect_dir.iterdir()), public_build.REDIRECT_FILES)
+
+            index_html = (redirect_dir / "index.html").read_text(encoding="ascii")
+            course_html = (redirect_dir / "course.html").read_text(encoding="ascii")
+            not_found_html = (redirect_dir / "404.html").read_text(encoding="ascii")
+
+            for name, content, target in (
+                ("index.html", index_html, "https://ylnhari.github.io/learn/interview/"),
+                ("course.html", course_html, "https://ylnhari.github.io/learn/interview/course.html"),
+                ("404.html", not_found_html, "https://ylnhari.github.io/learn/interview/"),
+            ):
+                with self.subTest(page=name):
+                    self.assertIn(f'<meta http-equiv="refresh" content="0; url={target}">', content)
+                    self.assertIn(f'<a href="{target}">', content)
+                    self.assertIn(f'location.replace("{target}" + location.search + location.hash)', content)
+                    self.assertNotIn("PREP_CONTENT", content)
+                    self.assertNotIn("PREP_CLOUD", content)
+                    self.assertNotIn("another-pack", content)
+
+    def test_redirects_only_rejects_public_sync_config_and_unexpected_files(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.fixture(root)
+            redirect_dir = root / "redirect-dist"
+            redirect_dir.mkdir()
+            (redirect_dir / "extra.html").write_text("stale", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "unexpected files"):
+                public_build.build_redirects(root=root, output_dir=redirect_dir)
+            with contextlib.redirect_stderr(io.StringIO()):
+                with self.assertRaises(SystemExit) as raised:
+                    public_build.main(["--redirects-only", "--public-sync-config", "public.json"])
+            self.assertEqual(raised.exception.code, 2)
+
+    def test_pages_workflow_validates_course_and_uploads_redirects(self):
+        workflow = public_build.ROOT / ".github" / "workflows" / "pages.yml"
+        if not workflow.is_file():
+            self.skipTest("pages.yml not present")
+        text = workflow.read_text(encoding="utf-8")
+        self.assertIn("python -m unittest engine.test_public_build", text)
+        self.assertIn("node engine/check.js public-dist/course.html", text)
+        self.assertIn("python engine/public_build.py --redirects-only --output-dir redirect-dist", text)
+        self.assertIn("path: redirect-dist", text)
+        self.assertNotIn("path: public-dist", text)
 
 
 if __name__ == "__main__":

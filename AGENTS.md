@@ -20,7 +20,7 @@ maintainer; tool-specific entry files must only reference them.
 - `engine/serve.py` — loopback-only static server for `dist/` (see Local server below).
 - `engine/check.js` — schema validation for a built page or a content file (`node engine/check.js dist/<file>.html`).
 - `engine/roadmap.py` — builds every pack round and `dist/index.html`, the course home page: each pack as a card, its tracks as a vertical path of chapters and sections with deep links and progress; packs with a `kind: "prereqs"` chapter are listed after the course with a "Prerequisites: n of m" line. Change only `render_index`, its CSS and its script; standard library only.
-- `engine/public_build.py` — builds the explicitly allowlisted `packs/course` into `public-dist/`, with public-only roadmap, metadata, `robots.txt` and sitemap. It never scans local packs or reads from `dist/`. A guest build has browser-local progress plus export/import. `--public-sync-config` accepts only the typed, public Firebase web configuration described in `docs/public-sync.md`; production uses the reviewed `config/public-sync.json` when present, rejects owner `PREP_CLOUD` configuration and all generic config channels, and fails malformed present config rather than silently disabling sync.
+- `engine/public_build.py` — builds the explicitly allowlisted `packs/course` into `public-dist/` (or a chosen `--output-dir` such as `../learn/interview`) for `https://ylnhari.github.io/learn/interview/` (override with `--base-url`), with public-only roadmap, Learn top bar (`../assets/site.css` and `../assets/site.js`), metadata, `robots.txt` and sitemap. It never scans local packs or reads from `dist/`. A guest build has browser-local progress plus export/import. `--public-sync-config` accepts only the typed, public Firebase web configuration described in `docs/public-sync.md`; production uses the reviewed `config/public-sync.json` when present, rejects owner `PREP_CLOUD` configuration and all generic config channels, and fails malformed present config rather than silently disabling sync. Passing `--redirects-only` builds only the small redirect pages (`index.html`, `course.html`, `404.html`) into `redirect-dist/` for the legacy GitHub Pages site.
 - `engine/test_io.js` — unit test for the progress export/import functions in the shell (`node engine/test_io.js`). Progress lives in `localStorage` under `prep-state-<meta.id>-v1`; the header's Export/Import buttons move it between devices as a JSON file.
 - `core/library.js` plus `core/<track>.js` — shared GENERIC chapters (`window.PREP_CORE[<topicId>] = topic`; the build loads `library.js` first, then the rest in name order), field-level only: no candidate, employer or role-specific text; rubrics carry the placeholder `{{HONESTY}}` which the engine replaces with the pack's sentence. A pack lists the chapters it uses in `useCore`.
 - `packs/<pack>/<round>/content.js` — one round's content (`window.PREP_CONTENT = {...}`) with `honesty`, `useCore`, and optional `overlays.js` (`window.PREP_OVERLAYS = { topicId: { learn, activities, connect, sayQuestion, sayItOutLoud } }`) that splices candidate-specific material into core chapters at runtime. `notes*.md` hold the round's intel and sources. Only `packs/_template/` and `packs/course/` are tracked; every other pack is ignored and private.
@@ -63,11 +63,19 @@ git status --short
 Scan changed tracked files for credentials and absolute user paths.
 
 Public Pages validation uses `python engine/public_build.py`, then validates `public-dist/course.html` with
-`node engine/check.js`. Test the optional public adapter with `node engine/test_public_progress.js` when it is changed. Upload only `public-dist/`; never upload `dist/`, all of `packs/`, Firebase credentials, or a private configuration. A rules deployment is a separate reviewed operator action, never a Pages-release step.
+`node engine/check.js`. Test the optional public adapter with `node engine/test_public_progress.js` when it is changed. Never publish `dist/`, all of `packs/`, Firebase credentials, or a private configuration. A rules deployment is a separate reviewed operator action, never a Pages-release step.
+
+Publish step (write the public course into the sibling `learn/interview/` folder):
+
+```
+python engine/public_build.py --output-dir ../learn/interview --public-sync-config config/public-sync.json
+node engine/check.js ../learn/interview/course.html
+```
 
 ## Living artifacts
 
-- GitHub Pages at `https://ylnhari.github.io/interview-prep/` describes the current public course. Refresh it after an approved public-course change through `.github/workflows/pages.yml`; that workflow builds only `packs/course` into `public-dist/`.
+- The canonical public course lives at `https://ylnhari.github.io/learn/interview/` (published into `../learn/interview/` using the publish step above).
+- GitHub Pages at `https://ylnhari.github.io/interview-prep/` runs `.github/workflows/pages.yml`: it still validates the `packs/course` build and delivery boundary, and deploys only the small redirect pages (`index.html`, `course.html`, `404.html` via `--redirects-only`) pointing to `https://ylnhari.github.io/learn/interview/`.
 - When the owner's private companion is in the authorized task scope, a public
   content or renderer update should link to that private repository's handoff
   rather than treating a private clone refresh as mandatory. Any private course
