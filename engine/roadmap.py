@@ -100,17 +100,17 @@ a{color:var(--accent)}
 a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
 [hidden]{display:none!important}
 .top{position:sticky;top:var(--site-bar-h,0px);z-index:10;background:var(--bg);border-bottom:1px solid var(--border)}
-.top-inner{max-width:1680px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.top-inner{width:100%;max-width:var(--site-max-w,none);margin:0 auto;padding:10px var(--site-gutter,clamp(14px,2.5vw,40px));display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .top .site{font-family:var(--font-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-dim);text-decoration:none;margin-right:auto}
 .tabs{display:flex;gap:4px;flex-wrap:wrap}
 .tabs a{font-size:12.5px;font-weight:600;text-decoration:none;color:var(--ink-dim);padding:5px 10px;border-radius:999px;border:1px solid transparent}
 .tabs a:hover{color:var(--accent);background:var(--accent-weak)}
 .tabs a.cur{color:var(--accent-ink);background:var(--accent-weak)}
-.wrap{max-width:1680px;margin:0 auto;padding:24px 20px 64px}
+.wrap{width:100%;max-width:var(--site-max-w,none);margin:0 auto;padding:24px var(--site-gutter,clamp(14px,2.5vw,40px)) 64px}
 .hero{max-width:none;margin-bottom:18px}
 .hero .eb{font-family:var(--font-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent-ink)}
 .hero h1{font-family:var(--font-display);font-size:clamp(28px,2.6vw+14px,40px);line-height:1.12;letter-spacing:-.025em;margin:6px 0 8px;text-wrap:balance}
-.hero p{font-size:16.5px;line-height:1.6;color:var(--ink-dim);margin:0 0 12px}
+.hero p{font-size:16.5px;line-height:1.6;color:var(--ink-dim);margin:0 0 12px;max-width:var(--site-measure,70ch)}
 .hero .cta{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap}
 .hero .cta > *{min-width:0;max-width:100%}
 .path,.track,.pack{min-width:0;max-width:100%}
@@ -172,7 +172,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-off
 .secs li.done a{color:var(--good)}.secs li.done .n{color:var(--good)}
 .secs li.x a{color:var(--accent-ink)}
 .secs li.x .n{color:var(--accent-ink)}
-footer{max-width:1680px;margin:0 auto;padding:16px 20px 48px;border-top:1px solid var(--border);font-size:12px;line-height:1.5;color:var(--ink-dim);font-family:var(--font-mono)}
+footer{width:100%;max-width:var(--site-max-w,none);margin:0 auto;padding:16px var(--site-gutter,clamp(14px,2.5vw,40px)) 48px;border-top:1px solid var(--border);font-size:12px;line-height:1.5;color:var(--ink-dim);font-family:var(--font-mono)}
 """
 
 PROMISE = ("Production ML, foundations, LLM systems and decision systems, with the system design and coding "
