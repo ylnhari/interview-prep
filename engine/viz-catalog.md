@@ -191,6 +191,7 @@ Column key: **id** — what the picture shows (and what moves) — concepts it f
 
 ## System design: caching and coordination
 
+- `cache-layers` — responsive semantic HTML vertical stack of the six cache layers from browser cache through CDN, gateway/reverse-proxy cache, application cache, distributed cache and database cache, built directly from lesson 14.2 (`caching`/`cache-1`). Uses semantic HTML instead of a fixed SVG viewBox so labels stay at 14px in both a sticky desktop side column and on phones. Fits: where caches live, cache layers along a request path.
 - `cache-aside-flow` — an app missing the cache, reading the origin, and filling the cache, versus the same request next time hitting straight through. Fits: cache-aside, read-through, hit rate, populate-on-miss.
 - `write-through-vs-behind` — split panel: write-through acknowledging only after the origin confirms, versus write-behind acknowledging immediately and flushing a growing buffer later. Fits: write-through, write-behind/write-back, write latency vs durability.
 - `lru-list` — a hash map pointing straight into a doubly linked list of nodes, a hit moving a node to the head, and eviction always removing the tail. Fits: LRU, O(1) cache implementation, eviction policies.
