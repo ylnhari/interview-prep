@@ -8,16 +8,16 @@
     --bg: #f3f4f7; --surface: #ffffff; --surface-2: #e9ecf2; --surface-3: #d7dce6;
     --ink: #161b22; --ink-dim: #545d6b; --border: #d7dce6; --border-strong: #b7c0cf;
     --accent: #2454cc; --accent-weak: #e5ebfb; --accent-ink: #173c99; --on-accent: #ffffff;
-    --danger: #bf3f2a; --danger-weak: #fbe7e2;
-    --warning: #9e6f0a; --warning-weak: #fbf0d6;
+    --danger: #ad3421; --danger-weak: #fbe7e2;
+    --warning: #825600; --warning-weak: #fbf0d6;
     --good: #177a5c; --good-weak: #def3ea;
     --shadow: 0 1px 2px rgba(20,30,50,.05), 0 6px 20px -14px rgba(20,30,50,.18);
     --font-display: 'Sora', ui-sans-serif, system-ui, sans-serif;
     --font-body: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
     --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
-    --measure: none;   /* one width rule: every block fills the content column */
+    --measure: var(--site-measure, 70ch);   /* readable prose measure; tables & diagrams span full column */
     --rail-w: 272px;
-    --header-clearance: 84px;
+    --header-clearance: calc(84px + var(--site-bar-h, 0px));
     color-scheme: light;
   }
   @media (prefers-color-scheme: dark) {
@@ -54,8 +54,8 @@
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
   /* header */
-  header.top { position: sticky; top: 0; z-index: 20; background: var(--bg); border-bottom: 1px solid var(--border); }
-  .top-inner { max-width: 1680px; margin: 0 auto; padding: 10px 20px; display: flex; align-items: center; gap: 8px 14px; flex-wrap: wrap; }
+  header.top { position: sticky; top: var(--site-bar-h, 0px); z-index: 20; background: var(--bg); border-bottom: 1px solid var(--border); }
+  .top-inner { width: 100%; max-width: var(--site-max-w, none); margin: 0 auto; padding: 10px var(--site-gutter, clamp(14px, 2.5vw, 40px)); display: flex; align-items: center; gap: 8px 14px; flex-wrap: wrap; }
   .home { flex: none; font-family: var(--font-mono); font-size: 11px; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-dim); text-decoration: none; padding: 5px 9px 5px 0; border-right: 1px solid var(--border); white-space: nowrap; }
   .home:hover { color: var(--accent); }
   .brand { display: flex; flex-direction: column; margin-right: auto; min-width: 0; flex: 1 1 200px; }
@@ -82,7 +82,7 @@
   .sync.error::before { background: var(--danger); }
   .sync-policy { flex: 1 1 100%; margin: 2px 0 0; padding-top: 8px; border-top: 1px solid var(--border); color: var(--ink-dim); font-size: 11px; line-height: 1.4; text-align: left; }
   @media (max-width: 760px) {
-    .top-inner { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; padding: 6px 14px; gap: 4px 8px; }
+    .top-inner { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; padding: 6px var(--site-gutter, clamp(14px, 2.5vw, 40px)); gap: 4px 8px; }
     .home { grid-column: 1; grid-row: 1; border-right: 0; padding-right: 0; }
     .brand { display: block; grid-column: 2; grid-row: 1; margin-right: 0; min-width: 0; }
     .brand .eyebrow { display: none; }
@@ -97,11 +97,11 @@
   }
 
   /* shell */
-  .shell { max-width: 1680px; margin: 0 auto; padding: 20px; display: grid; grid-template-columns: var(--rail-w) minmax(0, 1fr); gap: 24px; align-items: start; }
-  @media (max-width: 940px) { .shell { grid-template-columns: minmax(0, 1fr); padding: 14px; } }
+  .shell { width: 100%; max-width: var(--site-max-w, none); margin: 0 auto; padding: 20px var(--site-gutter, clamp(14px, 2.5vw, 40px)); display: grid; grid-template-columns: var(--rail-w) minmax(0, 1fr); gap: var(--site-rail-gap, clamp(24px, 2.5vw, 40px)); align-items: start; }
+  @media (max-width: 940px) { .shell { grid-template-columns: minmax(0, 1fr); padding: 14px var(--site-gutter, clamp(14px, 2.5vw, 40px)); } }
 
   /* rail: course outline */
-  .rail { position: sticky; top: 62px; max-height: calc(100vh - 76px); overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding-right: 4px; scrollbar-width: thin; scrollbar-color: var(--surface-3) transparent; }
+  .rail { position: sticky; top: calc(62px + var(--site-bar-h, 0px)); max-height: calc(100vh - 76px - var(--site-bar-h, 0px)); overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding-right: 4px; scrollbar-width: thin; scrollbar-color: var(--surface-3) transparent; }
   .rail > * { flex: none; }
   .continue { background: var(--accent-weak); color: var(--accent-ink); border: 0; border-radius: 12px; padding: 10px 13px; font: inherit; font-size: 12.5px; text-align: left; width: 100%; cursor: pointer; }
   .continue:hover { filter: brightness(1.04); }
@@ -128,7 +128,7 @@
   .ti.gl .t { color: var(--accent-ink); }
   .subtoc { background: var(--surface); border-bottom: 1px solid var(--border); padding: 4px 0 8px; }
   .subtoc .sp { font-family: var(--font-mono); font-size: 9.5px; text-transform: uppercase; letter-spacing: .07em; color: var(--accent-ink); padding: 8px 12px 3px 22px; }
-  .subtoc .si { display: grid; grid-template-columns: 16px 1fr; gap: 6px; padding: 4px 12px 4px 22px; font-size: 12px; color: var(--ink); text-decoration: none; line-height: 1.35; }
+  .subtoc .si { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px; padding: 4px 12px 4px 22px; font-size: 12px; color: var(--ink); text-decoration: none; line-height: 1.35; overflow-wrap: anywhere; }
   .subtoc .si:hover { background: var(--surface-2); }
   .subtoc .si:focus-visible { outline-offset: -2px; border-radius: 0; }
   .subtoc .si .sn { font-family: var(--font-mono); font-size: 10px; color: var(--ink-dim); text-align: right; }
@@ -139,7 +139,7 @@
     .rail { position: static; max-height: none; }
     .menu { display: inline-block; }
     .rail { display: none; }
-    body.menu-open .rail { display: flex; position: fixed; inset: 0; z-index: 30; background: var(--bg); padding: 16px; overflow-y: auto; max-height: none; }
+    body.menu-open .rail { display: flex; position: fixed; inset: var(--site-bar-h, 0px) 0 0 0; z-index: 30; background: var(--bg); padding: 16px; overflow-y: auto; max-height: none; }
     body.menu-open .book { display: none; }
   }
 
@@ -164,7 +164,10 @@
 
   /* diagrams: the drawing keeps a floor width so labels stay legible; the box scrolls on narrow screens */
   .viz, .cviz { margin: 14px 0 6px; padding: 12px 14px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; overflow-x: auto; }
-  .viz svg, .cviz svg { width: 100%; min-width: 520px; height: auto; display: block; font-family: var(--font-mono); font-size: 11px; }
+  .viz svg, .cviz svg { width: 100%; min-width: 520px; height: auto; margin-inline: auto; display: block; font-family: var(--font-mono); font-size: 11px; }
+  .public-course .viz svg, .public-course .cviz svg { min-width:760px; }
+  .public-course svg text, .public-course .v-blink, .public-course .v-fade-seq > * { animation:none !important; opacity:1 !important; }
+  .diagram-scroll-hint { font-size:14px; color:var(--ink); margin:0 0 10px; }
   .viz, .cviz, .gwrap { max-width: 100%; contain: inline-size; }
   .viz .cap, .cviz .cap { font-size: 12.5px; line-height: 1.5; color: var(--ink-dim); margin-top: 8px; max-width: var(--measure); }
   .viz .cap b, .cviz .cap b { color: var(--ink); }
@@ -178,7 +181,8 @@
   .sech .num { font-family: var(--font-mono); font-size: 12.5px; color: var(--accent-ink); min-width: 32px; font-variant-numeric: tabular-nums; }
   .sech.read .num { color: var(--good); }
   .sech h3 { font-family: var(--font-display); font-size: 19px; line-height: 1.3; font-weight: 600; margin: 0; letter-spacing: -.008em; flex: 1; text-wrap: balance; }
-  .prose { max-width: var(--measure); line-height: 1.65; }
+  .prose { max-width: none; line-height: 1.65; }
+  .prose > p, .prose > ul, .prose > ol, .prose > blockquote { max-width: var(--measure); }
   .prose p { margin: 12px 0; }
   .prose > :first-child { margin-top: 0; }
   .prose > :last-child { margin-bottom: 0; }
@@ -251,7 +255,7 @@
   .part > .prose { margin-top: 12px; }
 
   /* exercise card */
-  .act { border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; background: var(--surface); margin-top: 14px; }
+  .act { border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; background: var(--surface); margin-top: 14px; scroll-margin-top:var(--header-clearance); }
   .act.pass { border-color: color-mix(in srgb, var(--good) 45%, var(--border)); }
   .act .ah { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 10px; }
   .act .ah h4 { margin: 0; font-family: var(--font-display); font-size: 16.5px; line-height: 1.35; font-weight: 600; flex: 1; text-wrap: balance; }
@@ -353,6 +357,11 @@
   .qa-a { margin-top: 6px; color: var(--ink-dim); padding-left: 14px; border-left: 3px solid var(--accent); }
   .qa-a.hidden-a { display: none; }
 
+  /* Zero-specificity readable measure for standalone builds outside learn/ */
+  :where(p, li, blockquote, figcaption, dd, .qa-q, .qa-a, .diagram-reading, .diagram-scroll-hint, .lesson-context, .visual-task, .outcome, .home-intro):where(:not(nav *, table *, pre *, svg *, .stats *, .controls *, .io *, .top-inner *)) {
+    max-width: var(--measure);
+  }
+
   /* diagram animation classes used by engine/viz-lib.js */
   .v-flow { stroke-dasharray: 6 6; animation: vdash 1.6s linear infinite; }
   .v-flow-slow { stroke-dasharray: 6 6; animation: vdash 3.2s linear infinite; }
@@ -371,8 +380,87 @@
   @keyframes vrot { to { transform: rotate(360deg); } }
   @media (prefers-reduced-motion: reduce) { .v-flow, .v-flow-slow, .v-pulse, .v-blink, .v-move-x, .v-grow, .v-fade-seq > *, .v-rotate { animation: none !important; opacity: 1 !important; } }
 
-  .empty { color: var(--ink-dim); font-size: 13.5px; padding: 40px; text-align: center; }
-  footer { max-width: 1680px; margin: 24px auto 0; padding: 16px 20px 48px; border-top: 1px solid var(--border); font-size: 12px; line-height: 1.5; color: var(--ink-dim); font-family: var(--font-mono); }
+  .empty { color: var(--ink-dim); font-size: 13.5px; padding: 40px; text-align: center; margin-inline: auto; }
+  footer { width: 100%; max-width: var(--site-max-w, none); margin: 24px auto 0; padding: 16px var(--site-gutter, clamp(14px, 2.5vw, 40px)) 48px; border-top: 1px solid var(--border); font-size: 12px; line-height: 1.5; color: var(--ink-dim); font-family: var(--font-mono); }
+
+  .course-home { padding: clamp(18px,4vw,50px); }
+  .course-home h2 { font-size: clamp(32px,5vw,60px); line-height:1.06; max-width:800px; }
+  .home-intro { max-width:760px; font-size:18px; }
+  .path-grid,.catalog-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr)); gap:14px; margin:20px 0; }
+  .path-card,.catalog-card { border:1px solid var(--border); border-radius:14px; padding:20px; background:var(--surface); color:inherit; text-align:left; font:inherit; text-decoration:none; }
+  .path-card.selected { outline:3px solid var(--accent); }
+  .path-card span,.catalog-card span { display:block; font-size:13px; opacity:.8; margin-top:12px; }
+  .path-sequence,.search-results,.lesson-outline { display:grid; gap:10px; }
+  .course-home input { width:100%; max-width:750px; padding:14px; font:inherit; border-radius:10px; }
+  .chapter-orientation { margin-top:20px; padding:18px; border:1px solid var(--border); border-radius:12px; }
+  .outcome { font-weight:650; }
+  summary { cursor:pointer; padding:12px 0; font-weight:600; }
+  .cviz { overflow:auto; max-width:100%; border-radius:12px; }
+  body:not(.public-course) .cviz svg { min-width:380px; width:100%; }
+  .lesson-context { margin:14px 0; padding:16px; border-left:3px solid var(--accent); background:var(--surface-2); font-size:16px; line-height:1.6; overflow-wrap:anywhere; }
+  .lesson-context p { margin:0 0 10px; }
+  .lesson-context p:last-child { margin-bottom:0; }
+  .diagram-reading { font-size:14px; color:var(--ink); }
+  select, select option { color:var(--ink); background:var(--surface); }
+  .visual-task { padding:12px 16px; border-left:3px solid var(--accent); font-size:14px; }
+  .teaching,.depth { margin:12px 0; }
+  .featured-resource { margin:16px 24px; padding:18px; background:var(--accent-weak); border:1px solid var(--border); border-radius:12px; }
+  .featured-resource > a { display:block; margin:10px 0; font-weight:650; }
+  .featured-resource p { margin:8px 0; }
+  input,select,textarea,button { min-width:0; max-width:100%; }
+  .resource-meta { grid-column:2 / -1; font-size:12px; opacity:.75; }
+  .course-home-link { width:100%; margin-bottom:12px; }
+  .book,.chb,.sec,.act { min-width:0; }
+  pre { max-width:100%; overflow:auto; }
+  :focus-visible { outline:3px solid var(--accent); outline-offset:4px; }
+  @media(max-width:420px) { .row { flex-wrap:wrap; } .chapter-orientation { padding:12px; } }
+  @media(prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } * { animation-duration:0.01ms!important; transition-duration:0.01ms!important; } }
+
+/* Public reading layout: scoped so private packs retain their existing reader. */
+body.public-course .top-inner { max-width: var(--site-max-w, none); min-height:64px; box-sizing:border-box; }
+body.public-course .shell { max-width: var(--site-max-w, none); grid-template-columns:var(--site-rail-w, 208px) minmax(0,1fr); gap: var(--site-rail-gap, clamp(24px, 2.5vw, 40px)); }
+body.public-course .shell .course-home { padding-inline:0; }
+body.public-course .rail { top:var(--header-clearance); max-height:calc(100dvh - var(--header-clearance) - 16px); min-width:0; overflow-wrap:break-word; }
+body.public-course .toc { border:0; border-radius:0; background:transparent; }
+body.public-course .dh { background:transparent; border-bottom:1px solid var(--border); }
+body.public-course .ti { border-radius:4px; padding:6px 8px; }
+body.public-course .ti .t { line-height:1.25; }
+body.public-course .ti .m { display:none; }
+body.public-course .si[aria-current="page"] { background:var(--accent-weak); font-weight:600; }
+body.public-course .practice-link { display:block; padding-left:18px; }
+body.public-course .continue { border-radius:4px; }
+body.public-course .lesson-page,
+body.public-course .lesson-page h1,
+body.public-course .lesson-page h2,
+body.public-course .lesson-page h3,
+body.public-course .lesson-page h4,
+body.public-course .lesson-resources { scroll-margin-top:var(--header-clearance); }
+body.public-course .lesson-ch-pos { display:none; }
+.lesson-page { padding:10px 0 24px; overflow-wrap:anywhere; }
+.lesson-page h1 { font-size:clamp(24px,3vw,32px); line-height:1.3; margin:8px 0 24px; }
+.lesson-chapter { font-size:13px; color:var(--ink-dim); margin:0; }
+.lesson-copy { line-height:1.75; }
+.lesson-copy > div { margin:0 0 24px; }
+.lesson-copy .cviz { margin:24px 0; }
+.lesson-copy .practice-sim { border-radius:4px; margin:24px 0; }
+@media(min-width:1200px) {
+  body.public-course .lesson-copy.has-diagram { display:grid; grid-template-columns:minmax(0,1fr) minmax(360px,44%); column-gap:clamp(24px,2.5vw,40px); align-items:start; }
+  body.public-course .lesson-copy.has-diagram > * { grid-column:1; min-width:0; }
+  body.public-course .lesson-copy.has-diagram > .cviz.diagram-primary { grid-column:2; grid-row:1 / span 12; position:sticky; top:var(--header-clearance); margin:0; }
+  body.public-course .lesson-copy.has-diagram.diagram-tall > .cviz.diagram-primary { position:static; }
+}
+.lesson-resources { border-top:1px solid var(--border); margin-top:28px; padding-top:18px; }
+.lesson-resources h2 { font-size:18px; }
+.lesson-resources a { display:block; margin:12px 0 4px; }
+.lesson-resources p { font-size:14px; margin:4px 0 16px; }
+.resource-line { display:flex; align-items:baseline; gap:10px; }
+.lesson-video { width:100%; aspect-ratio:16/9; border:0; margin:12px 0 20px; }
+.inline-explanation { border:0; padding:0; margin:20px 0; }
+.lesson-completion { margin-top:28px; }
+body.public-course .chnav { border-top:1px solid var(--border); padding-top:20px; }
+body.public-course .navbtn { border:0; border-radius:4px; text-decoration:none; }
+@media(max-width:940px) { body.public-course .shell { grid-template-columns:minmax(0,1fr); gap:0; } body.public-course.menu-open .rail { top:var(--site-bar-h, 0px); max-height:calc(100dvh - var(--site-bar-h, 0px)); } body.public-course .lesson-ch-title { display:none; } body.public-course .lesson-ch-pos { display:inline; } }
+@media(max-width:540px) { body.public-course .shell { padding:16px var(--site-gutter, clamp(14px, 2.5vw, 40px)); } .lesson-page h1 { font-size:24px; } }
 </style>
 
 <header class="top">
@@ -456,10 +544,16 @@ window.PREP_IO = (function () {
   var topHeader = document.querySelector('header.top');
   function updateHeaderClearance() {
     if (!topHeader) return;
-    document.documentElement.style.setProperty('--header-clearance', Math.ceil(topHeader.getBoundingClientRect().height + 12) + 'px');
+    var siteBar = document.querySelector('.site-bar');
+    var siteBarH = siteBar ? siteBar.getBoundingClientRect().height : 0;
+    if (!siteBarH && window.getComputedStyle) {
+      siteBarH = parseFloat(window.getComputedStyle(document.documentElement).getPropertyValue('--site-bar-h')) || 0;
+    }
+    document.documentElement.style.setProperty('--header-clearance', Math.ceil(siteBarH + topHeader.getBoundingClientRect().height + 12) + 'px');
   }
   if (topHeader) {
     updateHeaderClearance();
+    document.addEventListener('DOMContentLoaded', updateHeaderClearance);
     if (window.ResizeObserver) { var headerObserver = new window.ResizeObserver(updateHeaderClearance); headerObserver.observe(topHeader); }
     else window.addEventListener('resize', updateHeaderClearance);
   }
@@ -532,21 +626,21 @@ window.PREP_IO = (function () {
   // honesty sentence substitution
   var HON = C.honesty || 'Honesty rule: no candidate record was supplied; grade on correctness and reasoning and flag any claim of specific production experience as unverified.';
   C.topics.forEach(function (t) { if (t.connect && t.connect.rubric) t.connect.rubric = t.connect.rubric.split('{{HONESTY}}').join(HON); t.activities.forEach(function (a) { if (a.rubric) a.rubric = a.rubric.split('{{HONESTY}}').join(HON); }); });
-  // Reading normalisation, applied once after merging:
-  //  - extra detail is part of the reading, not a button (question banks keep it: body holds the questions, deeper the answers);
-  //  - quiz options are rotated per section so the correct one is not always in the same place.
   function idHash(str) { var h = 0, i; for (i = 0; i < str.length; i++) { h = (h * 31 + str.charCodeAt(i)) | 0; } return Math.abs(h); }
-  C.topics.forEach(function (t) {
-    var bank = /question-bank/.test(t.id);
-    t.learn.forEach(function (c) {
-      if (c.deeper && !bank) { c.body = (c.body || '') + c.deeper; c.deeper = null; }
-      if (c.check && c.check.options && c.check.options.length > 1) {
-        var n = c.check.options.length, k = idHash(t.id + '/' + c.id) % n, opts = [], map = [], i;
-        for (i = 0; i < n; i++) { var j = (i + k) % n; opts.push(c.check.options[j]); map.push(j); }
-        c.check = { question: c.check.question, options: opts, answer: map.indexOf(c.check.answer), explain: c.check.explain };
-      }
-    });
-  });
+  function legacyQuizIndex(topicId, sectionId, canonicalIndex, count) {
+    return (canonicalIndex - idHash(topicId + '/' + sectionId) % count + count) % count;
+  }
+  // Display permutation maps onto the historical rotated indices. Stored selections
+  // retain exactly their old meaning; author-defined answer indices remain unchanged.
+  function quizDisplayOrder(topicId, sectionId, count) {
+    var order = [], seed = idHash('display-v2/' + topicId + '/' + sectionId) || 1;
+    for (var i = 0; i < count; i++) order.push(i);
+    for (var j = count - 1; j > 0; j--) {
+      seed ^= seed << 13; seed ^= seed >>> 17; seed ^= seed << 5; seed >>>= 0;
+      var k = seed % (j + 1), temp = order[j]; order[j] = order[k]; order[k] = temp;
+    }
+    return order;
+  }
   var META = C.meta || {};
   if (META.title) document.title = META.title;
   (function () { var eb = document.querySelector('.brand .eyebrow'), h1 = document.querySelector('.brand h1'); if (eb && META.eyebrow) eb.textContent = META.eyebrow; if (h1 && META.heading) h1.textContent = META.heading; var ft = document.querySelector('footer'); if (ft && META.footer) ft.textContent = META.footer; })();
@@ -555,6 +649,12 @@ window.PREP_IO = (function () {
   function groupOf(id) { return GROUPS.filter(function (g) { return g.ids.indexOf(id) >= 0; })[0] || GROUPS[0]; }
   function orderedTopics() { var out = []; GROUPS.forEach(function (g) { g.ids.forEach(function (id) { var t = TOPICS.filter(function (x) { return x.id === id; })[0]; if (t) out.push(t); }); }); TOPICS.forEach(function (t) { if (out.indexOf(t) < 0) out.push(t); }); return out; }
   function topicById(id) { return TOPICS.filter(function (x) { return x.id === id; })[0]; }
+  // Catalogue positions are display labels only; routes and progress retain their IDs.
+  // Never derive these from a role path or a filtered set of search results.
+  function chapterNumber(id) { return orderedTopics().findIndex(function (t) { return t.id === id; }) + 1; }
+  function lessonNumber(topic, section) { return chapterNumber(topic.id) + '.' + (topic.learn.findIndex(function (c) { return c.id === section.id; }) + 1); }
+  function pathStepLabel(topic, index) { return 'Step ' + (index + 1) + ' ' + DOT + ' Chapter ' + chapterNumber(topic.id) + ': ' + topic.title; }
+  function searchLessonLabel(topic, section) { return lessonNumber(topic, section) + ' ' + topic.title + ' / ' + section.title; }
   function isQBank(topic) { return /question-bank/.test(topic.id); }
   function isPrereqs(topic) { return topic.kind === 'prereqs'; }
   // graded mode exists only when the page runs inside a Claude-published copy
@@ -579,6 +679,13 @@ window.PREP_IO = (function () {
   // Public pages select the isolated one-document adapter only when explicit
   // public config is present. The private PREP_CLOUD route remains unchanged.
   var publicCourse = !privateHost && C.meta && C.meta.id === 'course';
+  retirePublicActivities();
+  function retirePublicActivities() {
+    if (!publicCourse) return;
+    TOPICS.forEach(function (topic) { topic.activities = topic.activities.filter(function (activity) { return !Object.prototype.hasOwnProperty.call(C.lessonRedirects || {}, topic.id + '/' + activity.id); }); });
+  }
+  function resolveLessonRoute(route) { return publicCourse && Object.prototype.hasOwnProperty.call(C.lessonRedirects || {}, route) ? C.lessonRedirects[route] : route; }
+  document.body.classList.toggle('public-course', !!publicCourse);
   var publicMode = publicCourse && !!window.PREP_PUBLIC_PROGRESS_CONFIG && !!(window.PREP_PUBLIC_PROGRESS && window.PREP_PUBLIC_PROGRESS.create);
   var progressApi = publicMode ? window.PREP_PUBLIC_PROGRESS : window.PREP_CLOUD;
   var cloudConfig = publicMode ? window.PREP_PUBLIC_PROGRESS_CONFIG : window.PREP_CLOUD_CONFIG || null;
@@ -765,8 +872,9 @@ window.PREP_IO = (function () {
   }
   function overall() { if (!TOPICS.length) return 0; var s = 0; TOPICS.forEach(function (tp) { s += topicProgress(tp).pct; }); return Math.round(s / TOPICS.length); }
   function nextUnfinished() {
-    var ts = orderedTopics();
+    var ts = publicCourse ? recommendedTopics() : orderedTopics();
     for (var i = 0; i < ts.length; i++) { var t = ts[i], st = T(t.id); for (var j = 0; j < t.learn.length; j++) { if (!st.learn[t.learn[j].id]) return { topic: t, section: t.learn[j] }; } }
+    if (publicCourse) { for (var a = 0; a < ts.length; a++) { for (var b = 0; b < ts[a].activities.length; b++) { var practice = ts[a].activities[b]; if (AC(ts[a].id, practice.id).status !== 'pass') return {topic:ts[a], section:practice}; } } return null; }
     for (var k = 0; k < ts.length; k++) { if (!topicProgress(ts[k]).complete) return { topic: ts[k], section: null }; }
     return null;
   }
@@ -783,6 +891,41 @@ window.PREP_IO = (function () {
 
   function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
   function txt(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; e.textContent = text; return e; }
+  // Keep complete paragraphs visible; extended teaching remains optional.
+  function splitLessonBody(html, referenceOnly, keepVisible) {
+    if (keepVisible) return { visible: html, remaining: '' };
+    if (referenceOnly) return { visible: '', remaining: html };
+    var words = stripHtml(html).trim().split(/\s+/).length;
+    if (words <= 120) return { visible: html, remaining: '' };
+    var opening = html.match(/<p\b[^>]*>[\s\S]*?<\/p>/i);
+    if (!opening) return { visible: html, remaining: '' };
+    var at = opening.index, visible = opening[0], end = at + visible.length;
+    if (stripHtml(visible).trim().split(/\s+/).length < 30) {
+      var next = html.slice(end).match(/^\s*<p\b[^>]*>[\s\S]*?<\/p>/i);
+      if (next) { visible += next[0]; end += next[0].length; }
+    }
+    return { visible: visible, remaining: html.slice(0, at) + html.slice(end) };
+  }
+  function prepareDiagram(container, label) {
+    container.setAttribute('role', 'region');
+    container.setAttribute('aria-label', label + ' diagram and text explanation');
+    container.tabIndex = 0;
+    if (!publicCourse) return;
+    var svgs = container.querySelectorAll('svg');
+    Array.prototype.forEach.call(svgs, function (svg) {
+      var vb = (svg.getAttribute('viewBox') || '').trim().split(/[\s,]+/), width = Number(vb[2]) || 760, smallest = 14;
+      Array.prototype.forEach.call(svg.querySelectorAll('text'), function (text) {
+        var size = Number(text.getAttribute('font-size')) || 11;
+        if (size > 0) smallest = Math.min(smallest, size);
+      });
+      svg.style.minWidth = Math.ceil(width * 14 / smallest) + 'px';
+    });
+    if (svgs.length) container.insertBefore(txt('p', 'diagram-scroll-hint', 'Scroll this diagram horizontally when needed. Labels retain a readable size; its caption describes the mechanism.'), container.firstChild);
+  }
+  function selectedResource(resources) {
+    var eligible = resources.filter(function (r) { return !r.optional && !/^optional\b/i.test(r.l || ''); });
+    return eligible.filter(function (r) { return r.featured; })[0] || eligible.filter(function (r) { return /youtube\.com|youtu\.be/.test(r.u || ''); })[0] || eligible[0];
+  }
   function safeExternalUrl(value) {
     try {
       var parsed = new URL(String(value || ''), window.location.href);
@@ -798,13 +941,50 @@ window.PREP_IO = (function () {
 
   // ---------- rail: course outline ----------
   var PART_SHORT = { field: 'The basics', experience: 'Your experience', role: 'In this role' };
-  function viewOrder() { var v = []; if (C.interviewer) v.push('who'); orderedTopics().forEach(function (t) { v.push(t.id); }); if (GLOSSARY.length) v.push('glossary'); return v; }
+  var roleId = ''; try { roleId = new URLSearchParams(location.search || '').get('role') || localStorage.getItem('prep-course-role') || ''; } catch (e) {}
+  function selectedPath() { return (C.paths || []).filter(function (p) { return p.id === roleId; })[0]; }
+  function recommendedTopics() {
+    var path = selectedPath(), result = [];
+    if (path) path.ids.forEach(function (id) { var t = topicById(id); if (t) result.push(t); });
+    orderedTopics().forEach(function (t) { if (result.indexOf(t) < 0) result.push(t); }); return result;
+  }
+  function searchLessons(query) {
+    var stop = /^(how|can|do|does|i|we|the|a|an|to|for|of|in|with|and|is|are|what)$/;
+    var aliases = {debug:['debug','diagnos','trace','failure'],slow:['slow','latency','queue'],crash:['crash','recovery','failure'],permissions:['permission','authorization','access'],privacy:['privacy','tenant','access'],historical:['historical','point-in-time','availability'],avoid:['avoid','prevent','leakage','guardrail'],cost:['cost','budget','price'],testing:['test','validation','oracle'],gpu:['gpu','accelerator','memory'],freshness:['freshness','stale','availability']};
+    var words = query.toLowerCase().replace(/[^a-z0-9-]+/g,' ').trim().split(/\s+/).filter(function(w){return w && !stop.test(w);}), matches = [];
+    orderedTopics().forEach(function (t) { t.learn.forEach(function (c) {
+      var text = stripHtml(t.id + ' ' + t.title + ' ' + c.id + ' ' + c.title + ' ' + (c.body || '') + ' ' + (c.deeper || '')).toLowerCase();
+      if (words.every(function (w) { return (aliases[w] || [w]).some(function(term){return text.indexOf(term) >= 0;}); })) matches.push({topic:t, section:c});
+    }); }); return matches;
+  }
+  function renderHome() {
+    var home = el('section', 'course-home'); home.appendChild(txt('div', 'eyebrow', 'Open engineering course'));
+    home.appendChild(txt('h2', null, 'See the mechanism. Test the decision.'));
+    home.appendChild(txt('p', 'home-intro', 'Explore machine learning, AI and production systems through diagrams, failure cases and practical work. Skip ahead freely. Your saved progress records practice, not mastery or a credential.'));
+    var actions = el('div', 'row'), next = resumeRoute() || nextUnfinished();
+    if (next) { var resume = txt('button', 'btn primary', overall() > 0 ? 'Resume learning' : 'Start'); resume.addEventListener('click', function () { go(next.topic.id, next.section && next.section.id); }); actions.appendChild(resume); }
+    var practice = txt('button', 'btn', 'Open practical diagnostics'); practice.addEventListener('click', function () { go('coding-drills', 'cdr-diagnostic'); }); actions.appendChild(practice); home.appendChild(actions);
+    home.appendChild(txt('h3', null, 'Choose a recommended path'));
+    var paths = el('div', 'path-grid'); (C.paths || []).forEach(function (path) {
+      var card = txt('button', 'path-card' + (path.id === roleId ? ' selected' : ''), path.label); card.type = 'button'; card.dataset.path = path.id; card.setAttribute('aria-pressed', path.id === roleId ? 'true' : 'false');
+      card.appendChild(txt('span', null, path.capstone || 'Create an artifact and defend its trade-offs.'));
+      card.addEventListener('click', function () { roleId = path.id; try { localStorage.setItem('prep-course-role', roleId); } catch (e) {} renderAll(); var selected = document.querySelector('.path-card[data-path="' + path.id + '"]'); if(selected) selected.focus({preventScroll:true}); }); paths.appendChild(card);
+    }); home.appendChild(paths);
+    var path = selectedPath(); if (path) { home.appendChild(txt('h3', null, path.label + ': recommended order')); var sequence = el('div', 'path-sequence'); path.ids.forEach(function (id, i) { var t = topicById(id); if (!t) return; var link = txt('a', null, pathStepLabel(t, i)); link.href = '#' + id; sequence.appendChild(link); }); home.appendChild(sequence); if(path.background)home.appendChild(txt('p','note',path.background)); if(path.entryReviewIds && path.entryReviewIds.length){var review=el('details','path-background');review.appendChild(txt('summary',null,'Background check / optional refreshers'));var links=el('div','path-sequence');path.entryReviewIds.forEach(function(id){var t=topicById(id);if(!t)return;var a=txt('a',null,t.title);a.href=id==='coding-drills'?'#coding-drills/cdr-diagnostic':'#'+id;links.appendChild(a);});review.appendChild(links);home.appendChild(review);} }
+    home.appendChild(txt('h3', null, 'Search concepts and lessons'));
+    var input = document.createElement('input'); input.type = 'search'; input.placeholder = 'Try: cache preemption, leakage, schema migration'; input.setAttribute('aria-label', 'Search all course lessons'); home.appendChild(input);
+    var results = el('div', 'search-results'); results.setAttribute('aria-live', 'polite'); home.appendChild(results);
+    input.addEventListener('input', function () { results.innerHTML = ''; if (!input.value.trim()) return; var matches = searchLessons(input.value); results.appendChild(txt('p', null, matches.length ? matches.length + ' matching lessons' : 'No matching lesson. Try fewer words or a related mechanism, such as latency, evaluation or rollback.')); matches.slice(0, 30).forEach(function (match) { var a = txt('a', null, searchLessonLabel(match.topic, match.section)); a.href = '#' + match.topic.id + '/' + match.section.id; results.appendChild(a); }); });
+    home.appendChild(txt('h3', null, 'Browse every chapter')); GROUPS.forEach(function (group) { var section = el('section', 'catalog-group'); section.appendChild(txt('h4', null, group.label)); var grid = el('div', 'catalog-grid'); group.ids.forEach(function (id) { var t = topicById(id); if (!t) return; var a = txt('a', 'catalog-card', t.title); a.href = '#' + id; var guide = (C.chapterGuides || {})[id] || {}; a.appendChild(txt('span', null, guide.outcome || stripHtml(t.why || 'Explain the mechanism and apply it to a practical case.'))); grid.appendChild(a); }); section.appendChild(grid); home.appendChild(section); }); return home;
+  }
+  function viewOrder() { var v = publicCourse ? ['home'] : []; if (C.interviewer) v.push('who'); recommendedTopics().forEach(function (t) { v.push(t.id); }); if (GLOSSARY.length) v.push('glossary'); return v; }
   function renderRail() {
     var rail = document.getElementById('rail'); rail.innerHTML = '';
+    if (publicCourse) { var homeButton = txt('button', 'btn course-home-link', 'Course home / paths / search'); homeButton.type = 'button'; homeButton.addEventListener('click', function () { go('home'); }); rail.appendChild(homeButton); }
     var nxt = nextUnfinished();
     var cont = el('button', 'continue'); cont.type = 'button';
-    cont.appendChild(txt('div', 'k', nxt ? (overall() ? 'Continue' : 'Start here') : 'Course finished'));
-    cont.appendChild(txt('div', 'v', nxt ? nxt.topic.title : 'Every chapter is done'));
+    cont.appendChild(txt('div', 'k', nxt ? (overall() ? 'Continue' : 'Start here') : 'Review your learning evidence'));
+    cont.appendChild(txt('div', 'v', nxt ? nxt.topic.title : 'Browse or revisit any chapter'));
     if (nxt && nxt.section) cont.appendChild(txt('div', 's', nxt.section.title));
     if (nxt) cont.addEventListener('click', function () { go(nxt.topic.id, nxt.section ? nxt.section.id : null); });
     rail.appendChild(cont);
@@ -815,8 +995,8 @@ window.PREP_IO = (function () {
       var members = GROUPS.length ? orderedTopics().filter(function (t) { return groupOf(t.id) === grp; }) : orderedTopics();
       members.forEach(function (t) {
         var p = topicProgress(t); var active = state.view === t.id;
-        var a = el('button', 'ti' + (active ? ' cur' : '')); a.type = 'button'; a.dataset.id = t.id; if (active) a.setAttribute('aria-current', 'page');
-        var tt = el('span', 't'); tt.appendChild(txt('span', null, t.title)); tt.appendChild(txt('span', 'n', p.rL + '/' + p.nL)); a.appendChild(tt);
+        var a = el('button', 'ti' + (active ? ' cur' : '')); a.type = 'button'; a.dataset.id = t.id; if (publicCourse) a.setAttribute('aria-expanded', active ? 'true' : 'false'); else if (active) a.setAttribute('aria-current', 'page');
+        var tt = el('span', 't'); tt.appendChild(txt('span', null, chapterNumber(t.id) + '. ' + t.title)); tt.appendChild(txt('span', 'n', p.rL + '/' + p.nL)); a.appendChild(tt);
         var m = el('span', 'm'); var bar = el('span', 'bar', '<i></i>'); bar.style.setProperty('--pct', p.pct); m.appendChild(bar); m.appendChild(txt('span', 'state' + (p.complete ? ' verified' : ''), p.label)); a.appendChild(m);
         a.addEventListener('click', function () { go(t.id); });
         g.appendChild(a);
@@ -825,11 +1005,12 @@ window.PREP_IO = (function () {
           var parts = {}; t.learn.forEach(function (c) { if (c.part) parts[c.part] = 1; }); var multi = Object.keys(parts).length > 1;
           t.learn.forEach(function (c, i) {
             if (multi && c.part && c.part !== lastPart) { lastPart = c.part; sub.appendChild(txt('div', 'sp', PART_SHORT[c.part] || c.part)); }
-            var li = el('a', 'si' + (tst.learn[c.id] ? ' read' : '')); li.href = '#sec-' + c.id; li.appendChild(txt('span', 'sn', tst.learn[c.id] ? TICK : String(i + 1))); li.appendChild(txt('span', null, c.title)); sub.appendChild(li);
+            var li = el('a', 'si' + (tst.learn[c.id] ? ' read' : '')); li.href = publicCourse ? '#' + t.id + '/' + c.id : '#sec-' + c.id; if (publicCourse && selectedLesson(t) === c) li.setAttribute('aria-current', 'page'); li.appendChild(txt('span', 'sn', lessonNumber(t, c))); li.appendChild(txt('span', null, c.title + (tst.learn[c.id] ? ' ' + TICK : ''))); if (tst.learn[c.id]) li.setAttribute('aria-label', lessonNumber(t, c) + ' ' + c.title + ', completed'); sub.appendChild(li);
           });
-          if (t.connect) { var lc = el('a', 'si'); lc.href = '#connect-' + t.id; lc.appendChild(txt('span', 'sn', DOT)); lc.appendChild(txt('span', null, 'Map it onto your work')); sub.appendChild(lc); }
-          if (t.activities.length) { var la = el('a', 'si'); la.href = '#ex-' + t.id; la.appendChild(txt('span', 'sn', DOT)); la.appendChild(txt('span', null, 'Exercises (' + p.pA + '/' + p.nA + ')')); sub.appendChild(la); }
-          if (t.sayItOutLoud) { var ls2 = el('a', 'si'); ls2.href = '#say-' + t.id; ls2.appendChild(txt('span', 'sn', DOT)); ls2.appendChild(txt('span', null, 'Spoken answer')); sub.appendChild(ls2); }
+          if (publicCourse) t.activities.forEach(function (c) { var practice = txt('a', 'si practice-link', c.title); practice.href = '#' + t.id + '/' + c.id; if (selectedLesson(t) === c) practice.setAttribute('aria-current', 'page'); sub.appendChild(practice); });
+          if (!publicCourse && t.connect) { var lc = el('a', 'si'); lc.href = '#connect-' + t.id; lc.appendChild(txt('span', 'sn', DOT)); lc.appendChild(txt('span', null, 'Map it onto your work')); sub.appendChild(lc); }
+          if (!publicCourse && t.activities.length) { var la = el('a', 'si'); la.href = '#ex-' + t.id; la.appendChild(txt('span', 'sn', DOT)); la.appendChild(txt('span', null, 'Exercises (' + p.pA + '/' + p.nA + ')')); sub.appendChild(la); }
+          if (!publicCourse && t.sayItOutLoud) { var ls2 = el('a', 'si'); ls2.href = '#say-' + t.id; ls2.appendChild(txt('span', 'sn', DOT)); ls2.appendChild(txt('span', null, 'Spoken answer')); sub.appendChild(ls2); }
           g.appendChild(sub);
         }
       });
@@ -837,28 +1018,254 @@ window.PREP_IO = (function () {
     });
     if (GLOSSARY.length) { var gl = el('div', 'toc'); var ga = el('button', 'ti gl' + (state.view === 'glossary' ? ' cur' : '')); ga.type = 'button'; ga.appendChild(el('span', 't', '<span>Glossary</span>')); ga.addEventListener('click', function () { go('glossary'); }); gl.appendChild(ga); rail.appendChild(gl); }
     var o = overall(); document.getElementById('ring').style.setProperty('--pct', o); document.getElementById('pct').textContent = o + '%';
+    scrollRailToActive(rail);
   }
-  function setHash(h) { try { if (window.history && history.replaceState) history.replaceState(null, '', '#' + h); } catch (e) {} }
+  function scrollRailToActive(rail) {
+    if (!publicCourse || !rail || !rail.querySelector || !rail.getBoundingClientRect) return;
+    var cur = rail.querySelector('.ti.cur');
+    if (!cur || !cur.getBoundingClientRect) return;
+    var rRect = rail.getBoundingClientRect();
+    if (!rRect.height) return;
+    var cRect = cur.getBoundingClientRect(), pad = 12;
+    if (cRect.top < rRect.top + pad || cRect.bottom > rRect.bottom - pad) rail.scrollTop += cRect.top - rRect.top - pad;
+    var activeLesson = rail.querySelector('.si[aria-current="page"]');
+    if (activeLesson && activeLesson.getBoundingClientRect) {
+      var lRect = activeLesson.getBoundingClientRect();
+      if (lRect.top < rRect.top + pad) rail.scrollTop += lRect.top - rRect.top - pad;
+      else if (lRect.bottom > rRect.bottom - pad) rail.scrollTop += lRect.bottom - rRect.bottom + pad;
+    }
+  }
+  function rememberRoute(route) {
+    var parts = String(route || '').split('/'), topicId = parts[0], topic = topicById(topicId);
+    if (!topic) return;
+    var section = topic.learn.concat(topic.activities || []).filter(function (c) { return c.id === parts[1]; })[0];
+    var safeRoute = topicId + (section ? '/' + section.id : '');
+    try { localStorage.setItem('prep-' + (META.id || 'pack') + '-last-route', safeRoute); } catch (e) {}
+  }
+  function resumeRoute() {
+    try {
+      var route = localStorage.getItem('prep-' + (META.id || 'pack') + '-last-route') || '';
+      var parts = route.split('/'), topic = topicById(parts[0]); if (!topic) return null;
+      var section = topic.learn.concat(topic.activities || []).filter(function (c) { return c.id === parts[1]; })[0];
+      return {topic:topic, section:section || null};
+    } catch (e) { return null; }
+  }
+  function setHash(h) { rememberRoute(h); try { if (window.history && history.pushState) history.pushState(null, '', '#' + h); } catch (e) {} }
   function closeMenu() { document.body.classList.remove('menu-open'); document.getElementById('menu-btn').setAttribute('aria-expanded', 'false'); }
   function go(view, secId) {
+    var restoreMenuFocus = document.body.classList.contains('menu-open');
+    if (publicCourse) {
+      state.view = view; state.pendingScroll = null; setHash(secId ? view + '/' + secId : view);
+      persist(); closeMenu(); renderAll(); window.scrollTo({ top: 0 });
+      if (restoreMenuFocus) menuBtn.focus({ preventScroll: true });
+      else { var heading = book.querySelector('.lesson-page h1'); if (heading) { heading.tabIndex = -1; heading.focus({preventScroll:true}); } }
+      return;
+    }
     state.view = view; persist(); closeMenu(); renderAll(); setHash(secId ? view + '/' + secId : view);
-    if (secId) { var s = document.getElementById('sec-' + secId); if (s) { s.scrollIntoView({ block: 'start' }); return; } }
+    if (secId) { var s = document.getElementById('sec-' + secId); if (s) { s.scrollIntoView({ block: 'start' }); if (restoreMenuFocus) menuBtn.focus({ preventScroll: true }); return; } }
     window.scrollTo({ top: 0 });
+    if (restoreMenuFocus) menuBtn.focus({ preventScroll: true });
   }
 
   // ---------- book: one view at a time ----------
+  function updateLessonLayout() {
+    if (!publicCourse || !book || !book.querySelector) return;
+    var prose = book.querySelector('.lesson-copy');
+    if (!prose || !prose.querySelector || !prose.classList || !prose.getBoundingClientRect) return;
+    var allViz = prose.querySelectorAll ? prose.querySelectorAll('.cviz') : [];
+    for (var v = 0; v < allViz.length; v++) {
+      if (allViz[v].classList) allViz[v].classList.remove('diagram-primary');
+    }
+    var cviz = null;
+    if (prose.children) {
+      for (var c = 0; c < prose.children.length; c++) {
+        var child = prose.children[c];
+        if (child.classList && child.classList.contains('cviz')) { cviz = child; break; }
+      }
+    }
+    if (!cviz || !cviz.getBoundingClientRect) {
+      prose.classList.remove('has-diagram');
+      prose.classList.remove('diagram-tall');
+      return;
+    }
+    var vw = window.innerWidth || (document.documentElement && document.documentElement.clientWidth) || 0;
+    var containerW = prose.getBoundingClientRect().width;
+    var gap = Math.min(40, Math.max(24, vw * 0.025));
+    if (vw < 1200 || !containerW || containerW < 360 + gap + 360) {
+      prose.classList.remove('has-diagram');
+      prose.classList.remove('diagram-tall');
+      return;
+    }
+    var sideColW = Math.max(360, Math.min(containerW * 0.44, containerW - gap - 360));
+    var innerColW = sideColW - 32;
+    var svg = cviz.querySelector ? cviz.querySelector('svg') : null;
+    var fits = false;
+    if (svg) {
+      var minW = 0;
+      if (svg.style && svg.style.minWidth) minW = parseFloat(svg.style.minWidth) || 0;
+      if (svg.getAttribute) {
+        var vb = (svg.getAttribute('viewBox') || '').trim().split(/[\s,]+/);
+        var vbW = Number(vb[2]) || 0;
+        if (vbW > minW) minW = vbW;
+      }
+      if (window.getComputedStyle) {
+        var cssMin = parseFloat(window.getComputedStyle(svg).minWidth) || 0;
+        if (cssMin > minW) minW = cssMin;
+      }
+      fits = minW > 0 && minW <= innerColW;
+    } else {
+      if (cviz.classList) cviz.classList.add('diagram-primary');
+      prose.classList.add('has-diagram');
+      var overflows = cviz.scrollWidth > cviz.clientWidth + 1;
+      if (!overflows && cviz.querySelectorAll) {
+        var blocks = cviz.querySelectorAll('section, ol, .rag-board, .ai-flow, .ai-grid, table, pre');
+        for (var i = 0; i < blocks.length; i++) {
+          var b = blocks[i];
+          if (b.scrollWidth > b.clientWidth + 1) { overflows = true; break; }
+          if (window.getComputedStyle) {
+            var gtc = window.getComputedStyle(b).gridTemplateColumns;
+            if (gtc && gtc !== 'none') {
+              var tracks = gtc.trim().split(/\s+/);
+              if (tracks.length > 1) {
+                for (var j = 0; j < tracks.length; j++) {
+                  var tw = parseFloat(tracks[j]);
+                  if (tw && tw < 180) { overflows = true; break; }
+                }
+                if (overflows) break;
+              }
+            }
+          }
+        }
+      }
+      fits = !overflows;
+    }
+    if (fits) {
+      if (cviz.classList) cviz.classList.add('diagram-primary');
+      prose.classList.add('has-diagram');
+      if (cviz.scrollWidth > cviz.clientWidth + 1) {
+        if (cviz.classList) cviz.classList.remove('diagram-primary');
+        prose.classList.remove('has-diagram');
+        prose.classList.remove('diagram-tall');
+        return;
+      }
+      var vh = window.innerHeight || (document.documentElement && document.documentElement.clientHeight) || 0;
+      var clearance = window.getComputedStyle ? (parseFloat(window.getComputedStyle(document.documentElement).getPropertyValue('--header-clearance')) || 96) : 96;
+      var availH = vh - clearance - 20;
+      prose.classList.remove('diagram-tall');
+      var fullH = cviz.getBoundingClientRect().height;
+      prose.classList.toggle('diagram-tall', vh > 0 && fullH > availH);
+    } else {
+      if (cviz.classList) cviz.classList.remove('diagram-primary');
+      prose.classList.remove('has-diagram');
+      prose.classList.remove('diagram-tall');
+    }
+  }
   function renderBook() {
     book.innerHTML = '';
     var order = viewOrder(); if (!order.length) { book.appendChild(el('div', 'empty', 'This course has no chapters yet.')); return; }
     if (order.indexOf(state.view) < 0) state.view = order[0];
+    if (state.view === 'home') { book.appendChild(renderHome()); return; }
     if (state.view === 'who') { book.appendChild(renderWho(C.interviewer)); book.appendChild(renderNav('who')); return; }
     if (state.view === 'glossary') { book.appendChild(renderGlossary()); book.appendChild(renderNav('glossary')); return; }
     var t = topicById(state.view);
     var n = orderedTopics().indexOf(t) + 1;
+    if (publicCourse) { var lesson = selectedLesson(t); if (lesson) { book.appendChild(renderLesson(t, lesson)); book.appendChild(renderLessonNav(t, lesson)); if (typeof updateLessonLayout === 'function') updateLessonLayout(); } return; }
     book.appendChild(renderChapter(t, n)); book.appendChild(renderNav(t.id));
   }
-  function rerenderChapter(topic) { if (state.view !== topic.id) { renderRail(); return; } var y = window.scrollY; renderBook(); renderRail(); window.scrollTo({ top: y }); }
-  function titleOf(v) { if (v === 'who') return 'Who is interviewing you'; if (v === 'glossary') return 'Glossary'; var t = topicById(v); return t ? t.title : v; }
+  // Public routes retain the chapter/section IDs used by progress and old links.
+  // The route is UI state, never a new field in the synced progress schema.
+  function lessonSections(topic) { return (topic.learn || []).concat(topic.activities || []); }
+  function selectedLesson(topic) {
+    var id = (state.pendingScroll || '').replace(/^sec-/, '');
+    if (id) id = resolveLessonRoute(topic.id + '/' + id).split('/')[1];
+    if (!id) { try { var parts = resolveLessonRoute((location.hash || '').replace(/^#/, '')).split('/'); if (decodeURIComponent(parts[0]) === topic.id) id = decodeURIComponent(parts[1] || ''); } catch (e) {} }
+    var sections = lessonSections(topic);
+    return sections.filter(function (s) { return s.id === id; })[0] || sections[0];
+  }
+  function renderLessonNav(topic, lesson) {
+    var sequence = []; recommendedTopics().forEach(function (t) { lessonSections(t).forEach(function (s) { sequence.push({topic:t, section:s}); }); });
+    var index = sequence.findIndex(function (x) { return x.topic.id === topic.id && x.section.id === lesson.id; });
+    var nav = el('nav', 'chnav'); nav.setAttribute('aria-label', 'Lesson navigation');
+    function link(entry, direction) {
+      var a = el('a', 'navbtn ' + direction.toLowerCase()); a.href = '#' + entry.topic.id + '/' + entry.section.id;
+      a.appendChild(txt('span', 'k', direction)); a.appendChild(txt('span', 'v', (entry.topic.learn.indexOf(entry.section) >= 0 ? lessonNumber(entry.topic, entry.section) + ' ' : 'Practice: ') + entry.section.title)); return a;
+    }
+    nav.appendChild(index > 0 ? link(sequence[index - 1], 'Previous') : el('span'));
+    if (index >= 0 && index < sequence.length - 1) nav.appendChild(link(sequence[index + 1], 'Next'));
+    return nav;
+  }
+  function renderLesson(topic, lesson) {
+    var page = el('article', 'lesson-page'), record = T(topic.id), activity = topic.learn.indexOf(lesson) < 0;
+    page.id = 'sec-' + lesson.id;
+    var chapterLine = el('p', 'lesson-chapter');
+    chapterLine.appendChild(txt('span', 'lesson-ch-num', 'Chapter ' + chapterNumber(topic.id)));
+    chapterLine.appendChild(txt('span', 'lesson-ch-title', ' \u00b7 ' + topic.title));
+    if (activity) {
+      var actList = topic.activities || [], actPos = actList.indexOf(lesson) + 1;
+      chapterLine.appendChild(txt('span', 'lesson-ch-pos', ' \u00b7 Practice ' + actPos + ' of ' + actList.length));
+    } else {
+      var learnPos = topic.learn.indexOf(lesson) + 1;
+      chapterLine.appendChild(txt('span', 'lesson-ch-pos', ' \u00b7 ' + learnPos + ' of ' + topic.learn.length));
+    }
+    page.appendChild(chapterLine);
+    var heading = txt('h1', null, (activity ? 'Practice: ' : lessonNumber(topic, lesson) + ' ') + lesson.title); heading.id = 'lesson-title-' + lesson.id; page.appendChild(heading);
+    page.setAttribute('aria-labelledby', heading.id);
+    var hasLessonViz = !!(lesson.viz && window.VIZLIB && window.VIZLIB[lesson.viz]);
+    var hasOverviewViz = !!(lesson === topic.learn[0] && VIZ[topic.id] && !lesson.viz);
+    var prose = el('div', 'prose lesson-copy');
+    if (lesson.link && lesson.link.url) prose.appendChild(extLink(lesson.link));
+    prose.appendChild(el('div', null, activity ? lesson.prompt : lesson.body));
+    if (hasLessonViz) {
+      var diagram = el('figure', 'cviz'); diagram.innerHTML = window.VIZLIB[lesson.viz]('lesson-' + lesson.id) + (window.VIZLIB_CAPTIONS && window.VIZLIB_CAPTIONS[lesson.viz] ? '<figcaption class="cap">' + window.VIZLIB_CAPTIONS[lesson.viz] + '</figcaption>' : '');
+      prepareDiagram(diagram, lesson.title); prose.appendChild(diagram);
+    }
+    if (hasOverviewViz) { var overview = el('figure', 'cviz'); overview.innerHTML = VIZ[topic.id].svg + '<figcaption class="cap">' + VIZ[topic.id].cap + '</figcaption>'; prepareDiagram(overview, lesson.title); prose.appendChild(overview); }
+    if (activity && lesson.model) prose.appendChild(el('div', 'worked-answer', lesson.model));
+    if (!activity && lesson.deeper) prose.appendChild(el('div', null, lesson.deeper));
+    if (!activity && window.PREP_AI_PRACTICE) window.PREP_AI_PRACTICE.mountLesson(prose, lesson.id);
+    var simulations = {'evaluation-and-selection':'es-f4','classical-models':'cm-f2','data-features':'df-v2-time-leakage','queues-and-streams':'qs-f5','system-design-cases':'sdc-enterprise-features','sre-practices':'srep-f2','enterprise-feature-platform':'efp-stages'};
+    if (simulations[topic.id] === lesson.id && window.PREP_PRACTICE && window.PREP_PRACTICE.mount) window.PREP_PRACTICE.mount(prose, topic.id);
+    // Supporting explanations are visible; controls inside substantive demos remain usable.
+    Array.prototype.forEach.call(prose.querySelectorAll('details'), function (d) { var section = el('section', 'inline-explanation'); while (d.firstChild) { var child = d.firstChild; if (child.tagName === 'SUMMARY') { section.appendChild(txt('h3', null, child.textContent)); d.removeChild(child); } else section.appendChild(child); } d.parentNode.replaceChild(section, d); });
+    Array.prototype.forEach.call(prose.querySelectorAll('pre'), function (p) { p.tabIndex = 0; p.setAttribute('role', 'region'); p.setAttribute('aria-label', 'Scrollable code example'); });
+    page.appendChild(prose);
+    // Chapter reading lists belong to the introductory lesson, not every page.
+    if (lesson === topic.learn[0] && (READINGS[topic.id] || []).length) {
+      var resources = el('section', 'lesson-resources'); resources.appendChild(txt('h2', null, 'Resources for this chapter'));
+      var readings = READINGS[topic.id];
+      if (progressApi && progressApi.migrateIndexedReads && progressApi.migrateIndexedReads(record.reads, readings)) persist(topic.id);
+      var featured = selectedResource(readings);
+      readings.forEach(function (r, i) { var url = safeExternalUrl(r.u); if (!url) return;
+        var parsed = new URL(url), video = parsed.hostname === 'youtu.be' ? parsed.pathname.slice(1) : /^(www\.)?youtube\.com$/.test(parsed.hostname) ? parsed.searchParams.get('v') : null;
+        if (r === featured && /^[A-Za-z0-9_-]{11}$/.test(video || '')) { var frame = el('iframe', 'lesson-video'); frame.src = 'https://www.youtube-nocookie.com/embed/' + video; frame.title = r.l; frame.loading = 'lazy'; frame.setAttribute('allowfullscreen', ''); frame.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin'); resources.appendChild(frame); }
+        var line = el('div', 'resource-line'), checkbox = el('input'); checkbox.type = 'checkbox'; checkbox.checked = !!record.reads[r.u]; checkbox.setAttribute('aria-label', 'Mark read: ' + r.l); checkbox.addEventListener('change', function () { record.reads[r.u] = checkbox.checked; persist(topic.id); }); line.appendChild(checkbox);
+        var a = txt('a', null, r.l + (r.optional && !/^optional\b/i.test(r.l || '') ? ' (optional)' : '')); a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer'; line.appendChild(a); resources.appendChild(line); if (r.purpose || r.w) resources.appendChild(txt('p', null, r.purpose || r.w)); if (r.access) resources.appendChild(txt('p', 'resource-meta', 'Access: ' + r.access)); }); page.appendChild(resources);
+    }
+    var row = el('div', 'row lesson-completion');
+    if (activity) row.appendChild(selfMarkButton(AC(topic.id, lesson.id), topic, 'Mark practised'));
+    else { var read = !!record.learn[lesson.id], done = txt('button', 'btn' + (read ? ' done' : ''), read ? 'Completed ' + TICK : 'Mark complete'); done.type = 'button'; done.setAttribute('aria-pressed', read ? 'true' : 'false'); done.addEventListener('click', function () { record.learn[lesson.id] = !read; persist(topic.id); rerenderChapter(topic); }); row.appendChild(done); }
+    page.appendChild(row); return page;
+  }
+  function rerenderChapter(topic) {
+    if (state.view !== topic.id) { renderRail(); return; }
+    var active = document.activeElement, restoreCompletion = publicCourse && active && active.matches && active.matches('.lesson-completion button');
+    var y = window.scrollY, disclosures = Array.prototype.map.call(book.querySelectorAll('details'), function (d) { return d.open; });
+    renderBook(); renderRail();
+    Array.prototype.forEach.call(book.querySelectorAll('details'), function (d, i) { if (i < disclosures.length) d.open = disclosures[i]; });
+    window.scrollTo({ top: y });
+    if (restoreCompletion) { var completion = book.querySelector('.lesson-completion button'); if (completion) completion.focus({preventScroll:true}); }
+  }
+  function rerenderCheck(topic, sectionId) {
+    rerenderChapter(topic);
+    if (state.view !== topic.id) return;
+    var section = document.getElementById('sec-' + sectionId), panel = section && section.querySelector('details.mcq');
+    if (!panel) return;
+    panel.open = true;
+    var feedback = panel.querySelector('.ex'), target = feedback || panel.querySelector('.opt');
+    if (feedback) feedback.tabIndex = -1;
+    if (target) target.focus({preventScroll:true});
+  }
+  function titleOf(v) { if (v === 'home') return 'Course home'; if (v === 'who') return 'Who is interviewing you'; if (v === 'glossary') return 'Glossary'; var t = topicById(v); return t ? t.title : v; }
   function renderNav(cur) {
     var order = viewOrder(), i = order.indexOf(cur); var nav = el('div', 'chnav');
     if (i > 0) { var pb = el('button', 'navbtn prev'); pb.type = 'button'; pb.appendChild(txt('span', 'k', 'Previous')); pb.appendChild(txt('span', 'v', titleOf(order[i - 1]))); pb.addEventListener('click', function () { go(order[i - 1]); }); nav.appendChild(pb); } else nav.appendChild(el('span'));
@@ -882,7 +1289,7 @@ window.PREP_IO = (function () {
   // strong-answer / model reveal shared by exercises and the connect block
   function revealBlock(label, html) { var md = el('div', 'model'); md.hidden = true; md.appendChild(txt('div', 'lbl', label)); md.appendChild(el('div', 'prose', html)); return md; }
   function selfMarkButton(rec, topic, label) {
-    var on = rec.status === 'pass' && rec.self;
+    var on = rec.status === 'pass' && (publicCourse || rec.self);
     var b = txt('button', 'btn' + (on ? ' done' : ''), on ? label + ' ' + TICK : label); b.type = 'button'; b.setAttribute('aria-pressed', on ? 'true' : 'false');
     b.addEventListener('click', function () { if (on) { rec.status = 'none'; delete rec.self; } else { rec.status = 'pass'; rec.self = true; } persist(topic.id); rerenderChapter(topic); });
     return b;
@@ -893,27 +1300,55 @@ window.PREP_IO = (function () {
     var ch = el('section', 'chapter'); ch.id = 'ch-' + topic.id; ch.dataset.n = n;
     var hd = el('div', 'chh');
     var eb = el('div', 'eyebrow'); eb.appendChild(txt('span', null, 'Chapter ' + n + (GROUPS.length ? ' ' + DOT + ' ' + groupOf(topic.id).label : ''))); if (topic.levelLabel) eb.appendChild(txt('span', 'pill ' + (topic.level || 'good'), topic.levelLabel)); hd.appendChild(eb);
-    hd.appendChild(txt('h2', null, topic.title));
+    var chapterTitle = txt('h2', null, topic.title); chapterTitle.id = 'chapter-title-' + topic.id; hd.appendChild(chapterTitle);
     if (topic.why) hd.appendChild(el('div', 'why', topic.why));
     var ms = el('div', 'mastery'); var mb = el('span', 'bar', '<i></i>'); mb.style.setProperty('--pct', p.pct); ms.appendChild(mb);
     var msText = prereqs ? p.rL + ' of ' + p.nL + ' done' : p.pct + '% ' + DOT + ' ' + p.label + ' ' + DOT + ' ' + p.rL + '/' + p.nL + ' sections read' + (p.nA ? ' ' + DOT + ' ' + p.pA + '/' + p.nA + ' exercises' : '');
     ms.appendChild(txt('span', null, msText)); hd.appendChild(ms);
-    if (qbank) { var tg = txt('button', 'btn' + (state.hideAnswers ? ' primary' : ''), state.hideAnswers ? 'Show the answers' : 'Hide the answers and test yourself'); tg.type = 'button'; tg.style.marginTop = '10px'; tg.addEventListener('click', function () { state.hideAnswers = !state.hideAnswers; persist(); renderBook(); }); hd.appendChild(tg); }
+    if (qbank) { var tg = txt('button', 'btn' + (state.hideAnswers !== false ? ' primary' : ''), state.hideAnswers !== false ? 'Show the answers' : 'Hide the answers and test yourself'); tg.type = 'button'; tg.style.marginTop = '10px'; tg.addEventListener('click', function () { state.hideAnswers = state.hideAnswers === false; persist(); renderBook(); }); hd.appendChild(tg); }
+    if (publicCourse && topic.presentation !== 'scenario-qa') {
+      var guide = (C.chapterGuides || {})[topic.id] || {}, orient = el('div', 'chapter-orientation');
+      orient.appendChild(txt('p', 'outcome', 'Outcome: ' + (guide.outcome || 'Explain this mechanism, diagnose a failure and justify an applied decision.')));
+      orient.appendChild(txt('p', null, 'Work artifact: ' + (guide.artifact || 'Annotated diagram, evidence-backed solution or decision record.')));
+      if (guide.background) orient.appendChild(txt('p', null, 'Optional background: ' + guide.background));
+      var pre = el('p'); pre.appendChild(document.createTextNode('Recommended prerequisites: '));
+      var prereqIds = guide.prerequisites || []; if (!prereqIds.length) pre.appendChild(document.createTextNode('Use the practical diagnostic; start here if the terms are familiar.'));
+      prereqIds.slice(0,3).forEach(function (id) { var pt = topicById(id); if (!pt) return; var a = txt('a', null, pt.title); a.href = '#' + id; pre.appendChild(a); pre.appendChild(document.createTextNode(' · ')); }); orient.appendChild(pre);
+      var modes = ['reading', 'explain aloud']; if (topic.learn.some(function (c) { return !!c.viz; })) modes.push('diagrams'); if (topic.activities.length) modes.push('applied tasks'); if ((READINGS[topic.id] || []).some(function (r) { return /youtube|youtu.be|video/i.test(r.u + ' ' + r.l); })) modes.push('linked video');
+      orient.appendChild(txt('p', 'modalities', 'Available: ' + modes.join(' · ')));
+      var outline = el('details', 'lesson-outline'); outline.appendChild(txt('summary', null, 'Lesson outline / skip ahead')); topic.learn.forEach(function (c) { var a = txt('a', null, c.title); a.href = '#sec-' + c.id; outline.appendChild(a); }); orient.appendChild(outline); hd.appendChild(orient);
+    }
     ch.appendChild(hd);
+    if (publicCourse && topic.presentation !== 'scenario-qa') {
+      var resources = READINGS[topic.id] || [], featured = selectedResource(resources);
+      if (featured) {
+        var featuredHref = safeExternalUrl(featured.u);
+        if (featuredHref) {
+          var resource = el('aside', 'featured-resource'); resource.setAttribute('aria-label', 'Selected external teaching');
+          resource.appendChild(txt('span', 'eyebrow', /youtube\.com|youtu\.be/.test(featuredHref) ? 'Watch a selected explanation' : 'Selected external teaching'));
+          var featuredLink = txt('a', null, featured.l); featuredLink.href = featuredHref; featuredLink.target = '_blank'; featuredLink.rel = 'noopener noreferrer'; resource.appendChild(featuredLink);
+          resource.appendChild(txt('p', 'resource-meta', (featured.provider || new URL(featuredHref).hostname.replace(/^www\./, '')) + ' · ' + (featured.format || (/youtube\.com|youtu\.be/.test(featuredHref) ? 'Video' : 'Reading / reference')) + ' · ' + (featured.access || 'External access requirements may vary')));
+          if (featured.purpose || featured.w) resource.appendChild(txt('p', null, featured.purpose || featured.w));
+          if (featured.m) resource.appendChild(txt('p', 'resource-meta', 'Estimated study budget: ' + featured.m + ' min; this is not a verified media runtime.'));
+          ch.appendChild(resource);
+        }
+      }
+    }
     var body = el('div', 'chb');
 
     function appendTopicViz() {
-      if (VIZ[topic.id]) { var v = el('div', 'viz'); v.innerHTML = VIZ[topic.id].svg + '<div class="cap">' + VIZ[topic.id].cap + '</div>'; body.appendChild(v); }
+      if (VIZ[topic.id]) { var v = el('div', 'viz'); v.innerHTML = VIZ[topic.id].svg + '<div class="cap">' + VIZ[topic.id].cap + '</div>'; prepareDiagram(v, topic.title); body.appendChild(v); }
     }
     function appendReadings() {
       if (READINGS[topic.id] && READINGS[topic.id].length) {
-        var rd = el('div', 'reads'); var rh = el('div', 'rh'); rh.appendChild(txt('span', 'lbl', 'Where to read more')); rh.appendChild(txt('span', 'sub', 'Start with the ones marked PRIMER if the basics are rusty. Tick each one when you have read it.')); rd.appendChild(rh);
+        var directReadings = publicCourse && topic.presentation === 'scenario-qa';
+        var rd = el(directReadings ? 'section' : 'details', 'reads'); rd.appendChild(txt(directReadings ? 'h3' : 'summary', null, directReadings ? 'Useful reading' : 'Go deeper: selected external resources')); var rh = el('div', 'rh'); rh.appendChild(txt('span', 'lbl', 'Where to read more')); if (!directReadings) rh.appendChild(txt('span', 'sub', 'Start with the ones marked PRIMER if the basics are rusty. Tick each one when you have read it.')); rd.appendChild(rh);
         var readings = READINGS[topic.id];
         if (progressApi && progressApi.migrateIndexedReads && progressApi.migrateIndexedReads(t.reads, readings)) persist(topic.id);
         readings.forEach(function (r, ri) {
           var readHref = safeExternalUrl(r.u); if (!readHref) return; var readKey = r.u; var done = !!t.reads[readKey]; var row = el('div', 'rd' + (done ? ' done' : ''));
           var cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = done; cb.id = 'rd-' + topic.id + '-' + ri; cb.setAttribute('aria-label', 'Mark read: ' + r.l); cb.addEventListener('change', function () { t.reads[readKey] = cb.checked; persist(topic.id); row.classList.toggle('done', cb.checked); });
-          row.appendChild(cb); var a = txt('a', null, r.l); a.href = readHref; a.target = '_blank'; a.rel = 'noopener noreferrer'; row.appendChild(a); row.appendChild(txt('span', 'mn', r.m ? '~' + r.m + ' min' : '')); if (r.w) row.appendChild(txt('div', 'w', r.w)); rd.appendChild(row);
+          row.appendChild(cb); var provider = r.provider || new URL(readHref).hostname.replace(/^www\./, ''); var format = r.format || (/youtube|youtu.be/i.test(readHref) ? 'video' : 'reading / reference'); row.appendChild(txt('span', 'resource-meta', provider + ' · ' + format + ' · ' + (r.access || 'External access requirements may vary'))); var a = txt('a', null, r.l); a.href = readHref; a.target = '_blank'; a.rel = 'noopener noreferrer'; row.appendChild(a); row.appendChild(txt('span', 'mn', r.m ? 'Estimated study budget: ' + r.m + ' min' : '')); if (r.purpose || r.w) row.appendChild(txt('div', 'w', r.purpose || r.w)); rd.appendChild(row);
         });
         body.appendChild(rd);
       }
@@ -954,27 +1389,51 @@ window.PREP_IO = (function () {
           var qlist = el('ul', 'qa');
           qs.forEach(function (q, k) {
             var li = el('li'); var qd = el('div', 'qa-q'); qd.innerHTML = q.innerHTML; li.appendChild(qd);
-            if (as[k]) { var ad = el('div', 'qa-a' + (state.hideAnswers ? ' hidden-a' : '')); ad.innerHTML = as[k].innerHTML.replace(/^\s*<b>A\d+\.<\/b>\s*/, ''); li.appendChild(ad); }
+            if (as[k]) { var ad = el('div', 'qa-a' + (state.hideAnswers !== false ? ' hidden-a' : '')); ad.innerHTML = as[k].innerHTML.replace(/^\s*<b>A\d+\.<\/b>\s*/, ''); li.appendChild(ad); }
             qlist.appendChild(li);
           });
           pr.appendChild(qlist); if (ps.length > 1) pr.appendChild(ps[ps.length - 1].cloneNode(true));
-          sec.appendChild(pr);
+          var review = el('details', 'bank-review'); review.appendChild(txt('summary', null, 'Optional retrieval practice / reference questions')); review.appendChild(pr); sec.appendChild(review);
         } else if (c.body) {
-          sec.appendChild(el('div', 'prose', c.body));
+          var lessonGuide = publicCourse && c.presentation !== 'learn-solve' && c.presentation !== 'scenario-qa' && (C.lessonGuides || {})[c.id];
+          var presentation = publicCourse ? splitLessonBody(c.body, i === 0, c.presentation === 'learn-solve' || c.presentation === 'scenario-qa') : { visible: '', remaining: c.body };
+          if (lessonGuide) {
+            var context = el('div', 'lesson-context');
+            context.appendChild(txt('p', null, lessonGuide.scenario));
+            context.appendChild(txt('p', null, lessonGuide.mechanism));
+            sec.appendChild(context); presentation.remaining = c.body;
+          } else if (presentation.visible) sec.appendChild(el('div', 'lesson-context prose', presentation.visible));
+          var teaching = null;
+          if (presentation.remaining) {
+            teaching = el('details', 'teaching'); teaching.open = !publicCourse && i === 0;
+            teaching.appendChild(txt('summary', null, i === 0 ? (publicCourse ? 'Key terms / optional reference' : 'Key terms and orientation') : 'Read the full explanation'));
+            teaching.appendChild(el('div', 'prose', presentation.remaining));
+          }
         }
-        if (c.viz && window.VIZLIB && window.VIZLIB[c.viz]) { var cv = el('div', 'cviz'); cv.innerHTML = window.VIZLIB[c.viz]('v' + Math.random().toString(36).slice(2, 8)) + (window.VIZLIB_CAPTIONS && window.VIZLIB_CAPTIONS[c.viz] ? '<div class="cap">' + window.VIZLIB_CAPTIONS[c.viz] + '</div>' : ''); sec.appendChild(cv); }
-        if (c.check) {
-          var mq = el('div', 'mcq'); mq.appendChild(txt('div', 'q', c.check.question)); var opts = el('div', 'opts'); var chosen = t.checks[c.id]; if (typeof chosen !== 'number' || !isFinite(chosen) || Math.floor(chosen) !== chosen || chosen < 0 || chosen >= c.check.options.length) chosen = null;
-          c.check.options.forEach(function (o, oi) { var ob = txt('button', 'opt', o); ob.type = 'button'; if (chosen != null) { ob.disabled = true; if (oi === c.check.answer) ob.classList.add('right'); else if (oi === chosen) ob.classList.add('wrong'); } ob.addEventListener('click', function () { t.checks[c.id] = oi; if (oi === c.check.answer) t.learn[c.id] = true; persist(topic.id); rerenderChapter(topic); }); opts.appendChild(ob); });
-          mq.appendChild(opts); if (chosen != null) mq.appendChild(txt('div', 'ex', (chosen === c.check.answer ? 'Correct. ' : 'Not quite. ') + c.check.explain)); sec.appendChild(mq);
+        if (c.viz && window.VIZLIB && window.VIZLIB[c.viz]) {
+          if (lessonGuide && lessonGuide.diagram) sec.appendChild(txt('p', 'diagram-reading', lessonGuide.diagram));
+          var cv = el('div', 'cviz'); cv.innerHTML = window.VIZLIB[c.viz]('v' + Math.random().toString(36).slice(2, 8)) + (window.VIZLIB_CAPTIONS && window.VIZLIB_CAPTIONS[c.viz] ? '<div class="cap">' + window.VIZLIB_CAPTIONS[c.viz] + '</div>' : '');
+          prepareDiagram(cv, c.title); sec.appendChild(cv);
+          sec.appendChild(txt('p', 'visual-task', 'Predict what changes if one input, dependency or constraint fails; then explain the mechanism aloud.'));
+        }
+        if (teaching) sec.appendChild(teaching);
+        if (publicCourse && window.PREP_AI_PRACTICE) window.PREP_AI_PRACTICE.mountLesson(sec, c.id);
+        if (lessonGuide && lessonGuide.prediction) { var comparison = el('details', 'prediction-guide'); comparison.appendChild(txt('summary', null, 'Explain aloud, then compare your prediction')); comparison.appendChild(txt('p', null, lessonGuide.prediction)); sec.appendChild(comparison); }
+        if (c.deeper && !qbank) { if (c.presentation === 'learn-solve') sec.appendChild(el('div', 'prose', c.deeper)); else { var depth = el('details', 'depth'); depth.appendChild(txt('summary', null, 'Go deeper')); depth.appendChild(el('div', 'prose', c.deeper)); sec.appendChild(depth); } }
+        if (c.check && c.check.auditCaution) sec.appendChild(txt('p', 'note', 'Review note: ' + c.check.auditCaution + ' Historical selections remain in your backup; this check is paused pending revision.'));
+        if (c.check && !c.check.auditCaution && c.presentation !== 'learn-solve' && topic.presentation !== 'scenario-qa') {
+          var legacyAnswer = legacyQuizIndex(topic.id, c.id, c.check.answer, c.check.options.length); var mq = el('details', 'mcq'); mq.appendChild(txt('summary', null, 'Optional prediction check')); mq.appendChild(txt('div', 'q', c.check.question)); var opts = el('div', 'opts'); var checkKey = c.check.revision ? c.id + '@' + c.check.revision : c.id; var chosen = t.checks[checkKey]; if (typeof chosen !== 'number' || !isFinite(chosen) || Math.floor(chosen) !== chosen || chosen < 0 || chosen >= c.check.options.length) chosen = null;
+          quizDisplayOrder(topic.id, c.id, c.check.options.length).forEach(function (oi) { var o = c.check.options[oi], storedIndex = legacyQuizIndex(topic.id, c.id, oi, c.check.options.length); var ob = txt('button', 'opt', o); ob.type = 'button'; if (chosen != null) { ob.disabled = true; if (oi === c.check.answer) ob.classList.add('right'); else if (storedIndex === chosen) ob.classList.add('wrong'); } ob.addEventListener('click', function () { t.checks[checkKey] = storedIndex; if (oi === c.check.answer) t.learn[c.id] = true; persist(topic.id); rerenderCheck(topic, c.id); }); opts.appendChild(ob); });
+          mq.appendChild(opts); if (chosen != null) { var feedback = txt('div', 'ex', (chosen === legacyAnswer ? 'Correct. ' : 'Not quite. ') + c.check.explain); feedback.setAttribute('role', 'status'); mq.appendChild(feedback); var retry = txt('button', 'btn', 'Try again'); retry.type = 'button'; retry.addEventListener('click', function () { delete t.checks[checkKey]; persist(topic.id); rerenderCheck(topic, c.id); }); mq.appendChild(retry); } sec.appendChild(mq);
         }
         var row = el('div', 'row');
         var doneLabel = c.link ? 'Mark done' : 'Mark as read';
         var got = txt('button', 'btn' + (read ? ' done' : ' primary'), read ? 'Done' + ' ' + TICK : doneLabel); got.type = 'button'; got.setAttribute('aria-pressed', read ? 'true' : 'false'); got.addEventListener('click', function () { t.learn[c.id] = !read; persist(topic.id); rerenderChapter(topic); }); row.appendChild(got);
         sec.appendChild(row); body.appendChild(sec);
-        if (i === 0) appendReadings();
+
       });
       appendTopicViz();
+      appendReadings();
     }
 
     var G = graded();
@@ -1005,13 +1464,15 @@ window.PREP_IO = (function () {
 
     // exercises
     if (topic.activities.length) {
-      var px = el('div', 'part'); px.id = 'ex-' + topic.id; var ph2 = el('div', 'ph'); ph2.appendChild(txt('span', 'lbl', p.pA + '/' + p.nA)); ph2.appendChild(txt('h3', null, 'Exercises')); px.appendChild(ph2);
-      px.appendChild(txt('div', 'sub', G ? 'Claude marks your answer against what this chapter asks for. Try again until it passes. If you claim more than you have actually done, it tells you where.' : 'Write your answer first, then compare it with a strong answer and mark the exercise practised.'));
+      var scenarioQA = publicCourse && topic.presentation === 'scenario-qa';
+      var px = el('div', 'part'); px.id = 'ex-' + topic.id; var ph2 = el('div', 'ph'); ph2.appendChild(txt('span', 'lbl', p.pA + '/' + p.nA)); ph2.appendChild(txt('h3', null, scenarioQA ? 'Further situations and optional extended practice' : 'Exercises')); px.appendChild(ph2);
+      if (!scenarioQA) px.appendChild(txt('div', 'sub', G ? 'Claude marks your answer against what this chapter asks for. Try again until it passes. If you claim more than you have actually done, it tells you where.' : 'Write your answer first, then compare it with a strong answer and mark the exercise practised.'));
       topic.activities.forEach(function (a) {
-        var st = AC(topic.id, a.id); var box2 = el('div', 'act' + (st.status === 'pass' ? ' pass' : ''));
-        var ah = el('div', 'ah'); ah.appendChild(txt('span', 'type', a.type)); ah.appendChild(txt('h4', null, a.title)); if (st.status !== 'none') ah.appendChild(txt('span', 'verdict ' + st.status, st.self ? 'practised' : st.status === 'pass' ? 'passed' : 'try again')); box2.appendChild(ah);
+        var st = AC(topic.id, a.id); var box2 = el('div', 'act' + (st.status === 'pass' ? ' pass' : '')); box2.id = 'sec-' + a.id;
+        var ah = el('div', 'ah'); if (!scenarioQA) ah.appendChild(txt('span', 'type', a.type)); ah.appendChild(txt('h4', null, a.title)); if (st.status !== 'none') ah.appendChild(txt('span', 'verdict ' + st.status, st.self ? 'practised' : st.status === 'pass' ? 'passed' : 'try again')); box2.appendChild(ah);
         box2.appendChild(el('div', 'prose', a.prompt));
-        if (a.viz && window.VIZLIB && window.VIZLIB[a.viz]) { var av = el('div', 'cviz'); av.innerHTML = window.VIZLIB[a.viz]('a' + Math.random().toString(36).slice(2, 8)) + (window.VIZLIB_CAPTIONS && window.VIZLIB_CAPTIONS[a.viz] ? '<div class="cap">' + window.VIZLIB_CAPTIONS[a.viz] + '</div>' : ''); box2.appendChild(av); }
+        if (scenarioQA) { box2.appendChild(el('div', 'prose', a.model)); box2.appendChild(selfMarkButton(st, topic, 'Mark reviewed')); px.appendChild(box2); return; }
+        if (a.viz && window.VIZLIB && window.VIZLIB[a.viz]) { var av = el('div', 'cviz'); av.innerHTML = window.VIZLIB[a.viz]('a' + Math.random().toString(36).slice(2, 8)) + (window.VIZLIB_CAPTIONS && window.VIZLIB_CAPTIONS[a.viz] ? '<div class="cap">' + window.VIZLIB_CAPTIONS[a.viz] + '</div>' : ''); prepareDiagram(av, a.title); box2.appendChild(av); }
         var ta2 = document.createElement('textarea'); ta2.placeholder = a.type === 'formulate' ? 'Decision variables, objective, constraints, problem class' : 'Write your answer the way you would say it out loud'; ta2.value = st.lastAnswer || ''; ta2.dataset.prepFocus = 'answer-act-' + topic.id + '-' + a.id; ta2.setAttribute('aria-label', 'Your answer'); ta2.addEventListener('input', function () { st.lastAnswer = ta2.value; persistDraft(topic.id); }); box2.appendChild(ta2);
         var row3 = el('div', 'row'); var out2 = el('div'); var md2 = revealBlock('A strong answer', a.model);
         if (G) {
@@ -1022,7 +1483,7 @@ window.PREP_IO = (function () {
           var cmp2 = txt('button', 'btn primary', 'Compare with a strong answer'); cmp2.type = 'button'; cmp2.addEventListener('click', function () { md2.hidden = !md2.hidden; cmp2.textContent = md2.hidden ? 'Compare with a strong answer' : 'Hide the strong answer'; }); row3.appendChild(cmp2);
           row3.appendChild(selfMarkButton(st, topic, 'Mark practised'));
         }
-        if (a.timeboxSec) { var tb = txt('button', 'btn', 'Start ' + Math.round(a.timeboxSec / 6) / 10 + ' min timer'); tb.type = 'button'; var tm = txt('span', 'timer', ''); var iv = null, left = a.timeboxSec;
+        if (a.timeboxSec && !publicCourse) { var tb = txt('button', 'btn', 'Start ' + Math.round(a.timeboxSec / 6) / 10 + ' min timer'); tb.type = 'button'; var tm = txt('span', 'timer', ''); var iv = null, left = a.timeboxSec;
           tb.addEventListener('click', function () { if (iv) { clearInterval(iv); iv = null; tb.textContent = 'Restart timer'; return; } left = a.timeboxSec; tb.textContent = 'Stop'; tm.classList.remove('over'); iv = setInterval(function () { left--; var mm = Math.floor(Math.abs(left) / 60), ss = Math.abs(left) % 60; tm.textContent = (left < 0 ? '-' : '') + mm + ':' + (ss < 10 ? '0' : '') + ss; if (left < 0) tm.classList.add('over'); }, 1000); intervals.push(iv); });
           row3.appendChild(tb); row3.appendChild(tm); }
         if (G) { var rv2 = txt('button', 'btn ghost', 'Show a strong answer'); rv2.type = 'button'; row3.appendChild(rv2); rv2.addEventListener('click', function () { if (md2.hidden && !st.attempts && !confirm('You have not tried this one yet. Show the strong answer anyway?')) return; md2.hidden = !md2.hidden; }); }
@@ -1031,7 +1492,7 @@ window.PREP_IO = (function () {
         box2.appendChild(md2);
         px.appendChild(box2);
       });
-      if (!G) px.appendChild(txt('div', 'note', 'Automatic AI marking is not included here. Compare with the strong answer and mark practised.'));
+      if (!G && !scenarioQA) px.appendChild(txt('div', 'note', 'Automatic AI marking is not included here. Compare with the strong answer and mark practised.'));
       body.appendChild(px);
     }
 
@@ -1040,13 +1501,20 @@ window.PREP_IO = (function () {
       var ps2 = el('div', 'part'); ps2.id = 'say-' + topic.id; var ph3 = el('div', 'ph'); ph3.appendChild(txt('span', 'lbl', 'Rehearse')); ph3.appendChild(txt('h3', null, 'Spoken answer')); ps2.appendChild(ph3);
       if (topic.sayQuestion) { var sq = el('div', 'sayq'); sq.appendChild(txt('span', 'lbl', 'The question')); sq.appendChild(txt('span', null, topic.sayQuestion)); ps2.appendChild(sq); }
       ps2.appendChild(txt('div', 'sub', 'Answer the question above in your own words. Say it without reading, time it (60 to 90 seconds), then mark it rehearsed.'));
-      var sy = el('div', 'say'); sy.appendChild(txt('div', 'lbl', 'Spoken answer')); sy.appendChild(el('div', 'prose', topic.sayItOutLoud)); ps2.appendChild(sy);
+      var sy = el('details', 'say'); sy.appendChild(txt('summary', null, 'Compare with a sample explanation')); sy.appendChild(txt('div', 'lbl', 'Spoken answer')); sy.appendChild(el('div', 'prose', topic.sayItOutLoud)); ps2.appendChild(sy);
       var row4 = el('div', 'row'); var sw = txt('button', 'btn', 'Start stopwatch'); sw.type = 'button'; var tm2 = txt('span', 'timer', ''); var iv2 = null, s = 0;
       sw.addEventListener('click', function () { if (iv2) { clearInterval(iv2); iv2 = null; sw.textContent = 'Start stopwatch'; return; } s = 0; sw.textContent = 'Stop'; tm2.classList.remove('over'); iv2 = setInterval(function () { s++; tm2.textContent = Math.floor(s / 60) + ':' + (s % 60 < 10 ? '0' : '') + s % 60 + (s > 100 ? ' (trim)' : ''); if (s > 100) tm2.classList.add('over'); }, 1000); intervals.push(iv2); });
       var mk = txt('button', 'btn' + (t.said ? ' done' : ' primary'), t.said ? 'Rehearsed ' + TICK : 'Mark rehearsed'); mk.type = 'button'; mk.setAttribute('aria-pressed', t.said ? 'true' : 'false'); mk.addEventListener('click', function () { t.said = !t.said; persist(topic.id); rerenderChapter(topic); });
       row4.appendChild(sw); row4.appendChild(tm2); row4.appendChild(mk); ps2.appendChild(row4); body.appendChild(ps2);
     }
-    ch.appendChild(body); return ch;
+    Array.prototype.forEach.call(body.querySelectorAll('pre'), function (pre) { pre.tabIndex = 0; pre.setAttribute('role', 'region'); pre.setAttribute('aria-label', 'Scrollable code example'); });
+    ch.appendChild(body); if (publicCourse && window.PREP_PRACTICE && window.PREP_PRACTICE.mount) {
+      window.PREP_PRACTICE.mount(ch, topic.id);
+      Array.prototype.forEach.call(ch.querySelectorAll('.practice-sim'), function (sim, index) {
+        var heading = sim.querySelector('h2,h3'); if (heading) { heading.id = 'practice-title-' + topic.id + '-' + index; sim.setAttribute('aria-labelledby', heading.id); }
+        sim.setAttribute('aria-describedby', chapterTitle.id);
+      });
+    } return ch;
   }
 
   function renderGlossary() {
@@ -1146,13 +1614,16 @@ window.PREP_IO = (function () {
   // in-page anchors: scroll explicitly (hash navigation is unreliable inside an artifact frame)
   var anchorClickHandler = function (ev) {
     var a = ev.target.closest && ev.target.closest('a[href^="#"]'); if (!a) return;
+    if (publicCourse && !ev.ctrlKey && !ev.metaKey && !ev.shiftKey && !ev.altKey) {
+      try { var route = a.getAttribute('href').slice(1).split('/'), topic = topicById(decodeURIComponent(route[0])); if (topic) { ev.preventDefault(); go(topic.id, route[1] ? decodeURIComponent(route[1]) : null); return; } } catch (e) {}
+    }
     var id = a.getAttribute('href').slice(1); var target = document.getElementById(id); if (!target) return;
-    ev.preventDefault(); closeMenu(); target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    ev.preventDefault(); closeMenu(); target.scrollIntoView({ behavior: window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
     if (id.indexOf('sec-') === 0 && state.view) setHash(state.view + '/' + id.slice(4));
   };
   document.addEventListener('click', anchorClickHandler);
   var menuBtn = document.getElementById('menu-btn');
-  var menuClickHandler = function () { var open = document.body.classList.toggle('menu-open'); menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false'); if (open) { var first = document.querySelector('#rail button, #rail a'); if (first) first.focus(); } };
+  var menuClickHandler = function () { var open = document.body.classList.toggle('menu-open'); menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false'); if (open) { scrollRailToActive(document.getElementById('rail')); var first = document.querySelector('#rail button, #rail a'); if (publicCourse) { var cur = document.querySelector('#rail .ti.cur'); if (cur) { cur.focus({ preventScroll: true }); return; } } if (first) first.focus(); } };
   menuBtn.addEventListener('click', menuClickHandler);
   var escapeHandler = function (ev) { if (ev.key === 'Escape' && document.body.classList.contains('menu-open')) { closeMenu(); menuBtn.focus(); } };
   document.addEventListener('keydown', escapeHandler);
@@ -1160,17 +1631,21 @@ window.PREP_IO = (function () {
   var privateInitialRoute = null;
   function applyHash() {
     var h = (location.hash || '').replace(/^#/, ''); if (!h) return false;
+    var resolved = resolveLessonRoute(h);
+    if (resolved !== h && window.history && window.history.replaceState) window.history.replaceState(null, '', '#' + resolved);
+    h = resolved;
     try {
       var parts = h.split('/'), vid = decodeURIComponent(parts[0]);
-      var ok = (vid === 'who' && C.interviewer) || (vid === 'glossary' && GLOSSARY.length) || TOPICS.some(function (t) { return t.id === vid; });
+      var ok = (vid === 'home' && publicCourse) || (vid === 'who' && C.interviewer) || (vid === 'glossary' && GLOSSARY.length) || TOPICS.some(function (t) { return t.id === vid; });
       if (!ok) return false;
-      state.view = vid; state.pendingScroll = parts[1] ? 'sec-' + decodeURIComponent(parts[1]) : null;
+      rememberRoute(h); state.view = vid; state.pendingScroll = parts[1] ? 'sec-' + decodeURIComponent(parts[1]) : null;
+      if (publicCourse && parts[1]) { var topic = TOPICS.filter(function (t) { return t.id === vid; })[0]; if (!topic || !topic.learn.concat(topic.activities || []).some(function (s) { return s.id === decodeURIComponent(parts[1]); })) state.pendingScroll = null; }
       if (privateHost && !privateReady) privateInitialRoute = { view: state.view, pendingScroll: state.pendingScroll };
       return true;
     } catch (e) { return false; }
   }
   applyHash();
-  if (!state.view) state.view = (orderedTopics()[0] || {}).id;
+  if (!state.view) state.view = publicCourse ? 'home' : (orderedTopics()[0] || {}).id;
   renderAll();
   if (state.pendingScroll) { var ps0 = document.getElementById(state.pendingScroll); if (ps0) ps0.scrollIntoView({ block: 'start' }); state.pendingScroll = null; }
 
@@ -1390,7 +1865,18 @@ window.PREP_IO = (function () {
       }, function () {});
     }, delay);
   }
-  var hashHandler = function () { if (applyHash()) { if (publicMode) publicNavigationRevision++; renderAll(); if (state.pendingScroll) { var e = document.getElementById(state.pendingScroll); if (e) e.scrollIntoView({ block: 'start' }); state.pendingScroll = null; } else window.scrollTo({ top: 0 }); } };
+  function handleRouteChange() {
+    var applied = applyHash();
+    // Back from the first pushed chapter restores the initial hashless home.
+    // Keep initial hydration's saved route behavior independent of this event.
+    if (!applied && publicCourse && !location.hash) { state.view = 'home'; state.pendingScroll = null; applied = true; }
+    if (!applied) return;
+    if (publicMode) publicNavigationRevision++;
+    renderAll();
+    if (state.pendingScroll) { var e = document.getElementById(state.pendingScroll); if (e) e.scrollIntoView({ block: 'start' }); state.pendingScroll = null; }
+    else window.scrollTo({ top: 0 });
+  }
+  var hashHandler = handleRouteChange;
   function handleOnline() { if (!cloudUid) return; if (publicMode && !cloudBaselineState) { retryPublicHydration(true); return; } if (publicMode && !cloudDirty) { refreshPublicProgress(); return; } scheduleCloudSave(); if (!publicMode) refreshPublicProgress(); }
   var onlineHandler = handleOnline;
   var visibilityHandler = function () { if (document.visibilityState !== 'visible') return; if (publicMode && !cloudBaselineState) retryPublicHydration(true); else refreshPublicProgress(); };
@@ -1407,6 +1893,7 @@ window.PREP_IO = (function () {
   saveButton.addEventListener('click', saveButtonClickHandler);
   migrateButton.addEventListener('click', migrateGuestProgress);
   window.addEventListener('hashchange', hashHandler);
+  window.addEventListener('resize', updateLessonLayout);
   window.addEventListener('online', onlineHandler);
   window.addEventListener('offline', offlineHandler);
   document.addEventListener('visibilitychange', visibilityHandler);
@@ -1428,7 +1915,7 @@ window.PREP_IO = (function () {
     if (cloudUnwatch) { try { cloudUnwatch(); } catch (e) {} cloudUnwatch = null; }
     if (cloudClient) cloudClient.close();
     document.removeEventListener('click', anchorClickHandler); document.removeEventListener('keydown', escapeHandler);
-    window.removeEventListener('hashchange', hashHandler); window.removeEventListener('online', onlineHandler); window.removeEventListener('offline', offlineHandler); document.removeEventListener('visibilitychange', visibilityHandler);
+    window.removeEventListener('hashchange', hashHandler); window.removeEventListener('resize', updateLessonLayout); window.removeEventListener('online', onlineHandler); window.removeEventListener('offline', offlineHandler); document.removeEventListener('visibilitychange', visibilityHandler);
     cloudButton.removeEventListener('click', cloudButtonClickHandler); saveButton.removeEventListener('click', saveButtonClickHandler); migrateButton.removeEventListener('click', migrateGuestProgress);
     exportButton.removeEventListener('click', exportProgress); importButton.removeEventListener('click', importButtonHandler);
     importInput.removeEventListener('change', importChangeHandler); menuBtn.removeEventListener('click', menuClickHandler);

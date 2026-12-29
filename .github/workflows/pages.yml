@@ -59,6 +59,28 @@ jobs:
           node engine/test_io.js
           node engine/test_teaching_order.cjs
           node engine/test_rag_architecture.cjs
+      - name: Test visual learning and audited executable examples
+        run: |
+          node engine/test_visual_course.cjs
+          node engine/test_course_catalog.cjs
+          node engine/test_navigation_numbering.cjs
+          node engine/test_lesson_views.cjs
+          node engine/test_diagram_readability.cjs
+          node engine/test_interactive_practice.cjs
+          node engine/test_feature_platform.cjs
+          node engine/test_ai_audit.cjs
+          node engine/test_ai_learning.cjs
+          node engine/test_decision_audit.cjs
+          node engine/test_systems_audit.cjs
+          node engine/test_review_systems.cjs
+          node engine/test_review_ml.cjs
+          node engine/test_review_ai.cjs
+          node engine/test_review_practice.cjs
+          node engine/test_review_diagrams.cjs
+          node engine/test_review_checks.cjs
+          node engine/test_review_global.cjs
+          node engine/test_chunking_lab.cjs
+          python -m unittest engine.test_ml_content engine.test_coding_sql engine.test_python_concepts
       - name: Test progress compatibility guard
         run: node engine/test_progress_compatibility.cjs
       - name: Verify saved-progress compatibility
@@ -84,9 +106,11 @@ jobs:
           fi
       - name: Validate the published public course page
         run: node engine/check.js public-dist/course.html
+      - name: Build redirect-only Pages artifact for legacy site
+        run: python engine/public_build.py --redirects-only --output-dir redirect-dist
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: public-dist
+          path: redirect-dist
 
   deploy:
     needs: [build, public-rules]

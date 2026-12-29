@@ -10,6 +10,15 @@ All HTML strings are backtick template literals. Never write the two characters 
 
 ## Top level
 
+The public course may also supply `lessonGuides`, keyed by retained lesson IDs.
+Each guide has plain-text `scenario`, `mechanism`, `diagram` (a reading task, not
+a diagram ID) and `prediction` fields. Scenario and mechanism remain visible
+before the diagram; the canonical full body and deeper references remain
+optional. Without a guide, the renderer shows a complete opening paragraph
+(or the complete short body) and excludes that excerpt from the full disclosure.
+Key terms and question banks remain optional references. These presentation
+fields do not change completion or quiz storage.
+
 - `meta` — `{ id, title, eyebrow, heading, footer, favicon }`. `id` scopes browser progress storage; `title` becomes the page title; `eyebrow` and `heading` fill the header.
 - `interviewAt` — ISO datetime string or `null` (the header shows a countdown, or "date TBD").
 - `groups` — ordered menu groups: `[{ id, label, sub, ids: [topicId, ...] }]`. Order = importance. A topic id may come from this pack or from `useCore`.
@@ -39,6 +48,7 @@ All HTML strings are backtick template literals. Never write the two characters 
 - No learn chunk carries an `In the room:` closing paragraph. Bodies teach the subject; they do not narrate the document. Sentences that explain the page rather than the subject ("this chapter covers…", "you will be asked…", "as an assessor would…") do not belong in core.
 - `viz` names a diagram id from `engine/viz-catalog.md`; the shell renders a section diagram after its explanatory prose and before its quiz, and an exercise diagram after the prompt. Use a diagram only when it reinforces the concept the preceding text has already explained. Expand every abbreviation, symbol, notation and non-obvious label in the nearby prose or in the diagram itself so the reader does not have to infer what it means. Foundations, glossary and question-bank sections usually have no diagram.
 - `link: { url, label }` on a learn chunk renders a prominent "Open in the course" button (new tab) under the chunk title, before the body; the chunk's tick button then reads "Mark done". Used by private packs that send the reader to a generic chapter on the public site and back.
+- `presentation: 'learn-solve'` keeps a concise coding explanation and its learning/practice links visible, followed by reference reasoning without shallow disclosures. `presentation: 'scenario-qa'` keeps questions, situations, worked responses and reasoning visible. On a public scenario topic, that presentation also displays activity responses and readings directly without answer boxes. Existing quiz/draft data is retained even when these views omit the generic quiz controls.
 - `kind: "prereqs"` on a topic renders its learn chunks as a compact checklist (title, one-line body, the link button, a done tick) instead of prose sections, and its header shows "n of m done". Such a chapter carries no `activities`; the home page shows the pack with a "Prerequisites: n of m generic chapters done" line.
 - A chapter whose chunks all share one `part` shows no part headers; the "Part 1 / 2 / 3" movements appear only when a chapter mixes `field`, `experience` and `role` chunks.
 - Question-bank chapters: id containing `question-bank` (`question-bank-fundamentals`, `question-bank-mle`, or a pack's own `mle-question-bank`); body lists `<li><b>Qn.</b> …</li>`, deeper lists `<li><b>An.</b> …</li>` in the same order; the shell pairs them and adds a hide/show toggle.
@@ -188,3 +198,12 @@ flag.
 The Pages workflow checks the push event's predecessor SHA with full Git history. A manual run requires an
 explicit committed public baseline SHA. On a repository's first push GitHub supplies no predecessor, so the
 workflow runs tests and page schema validation but reports that it cannot prove continuity.
+# Public lesson views
+
+The public course renders one retained learning section or activity per route
+(`#topic-id/section-id`). A chapter-only route opens its first lesson. Canonical
+numbers come from the catalogue, including when a recommended path changes the
+reading order. Body, deeper explanation and activity models are directly visible;
+the public renderer adds no answer form or generic prediction wrapper. Existing
+quiz mappings and stored drafts remain compatible, even when no quiz control is
+shown. Private pack rendering retains its chapter reader.

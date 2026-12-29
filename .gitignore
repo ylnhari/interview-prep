@@ -1,6 +1,7 @@
 dist/
 public-dist/
 public-dist-guest/
+redirect-dist/
 local/
 *.tmp
 *.log

@@ -19,10 +19,10 @@
     b += T(40, 168, 'a fixed-size window slides by less than its own width', { s: 10, c: 'var(--ink-dim)', a: 'start' });
     b += R(40, 176, 200, 20, { f: 'none', sk: 'var(--accent)', sw: 2, cls: 'v-move-x', st: DXS(450) });
     b += T(150, 190, 'window', { s: 9, c: 'var(--accent)' });
-    b += T(400, 208, 'without overlap, an answer that spans a chunk boundary loses its context', { s: 10, c: 'var(--ink-dim)' });
+    b += T(400, 208, 'Retrieving only one side of a chunk boundary can omit needed context; overlap or context expansion can help.', { s: 10, c: 'var(--ink-dim)' });
     return S(220, b);
   };
-  C['chunk-overlap'] = 'A document is cut into fixed-size chunks that share a small <b>overlap</b> with their neighbour, so an idea that falls near a boundary still appears whole in at least one chunk.';
+  C['chunk-overlap'] = 'Adjacent fixed-size chunks repeat an <b>overlap</b> region, reducing boundary losses. A span longer than that overlap can still be split; inspect retrieved context and preserve structure rather than assuming overlap guarantees completeness.';
 
   V['hybrid-retrieval'] = function (u) {
     var b = D(u, 'ar aa');
@@ -33,7 +33,7 @@
     b += A(u, 110, 108, 148, 148);
     b += F('M110 108L148 148');
     b += B(148, 32, 160, 40, 'dense search~(embeddings, meaning)', { ts: 10 });
-    b += B(148, 132, 160, 40, 'sparse search~(BM25, exact words)', { ts: 10 });
+    b += B(148, 132, 160, 40, 'sparse search~(BM25, analyzed terms)', { ts: 10 });
     b += A(u, 308, 52, 344, 52);
     b += A(u, 308, 152, 344, 152);
     b += B(344, 32, 110, 40, 'ranked list A', { ts: 10, f: 'var(--surface-3)' });
@@ -47,7 +47,7 @@
     b += T(400, 200, 'reciprocal rank fusion blends two independently ranked lists into one score per document', { s: 10, c: 'var(--ink-dim)' });
     return S(214, b);
   };
-  C['hybrid-retrieval'] = 'A <b>dense</b> (embedding) search and a <b>sparse</b> (keyword) search run side by side, and a fusion step combines both rankings, so a query wins on either meaning or exact wording.';
+  C['hybrid-retrieval'] = 'A <b>dense</b> (embedding) search and an <b>analyzed lexical</b> (BM25) search run side by side. Fusion combines their rankings; evaluate retrieval quality and latency on the actual workload rather than assuming the combination improves every query.';
 
   V['hnsw-layers'] = function (u) {
     var b = D(u, 'ar aa ag'), i;
@@ -174,10 +174,10 @@
     b += F(ring);
     b += AP(u, 'M650 34C700 34 700 -6 40 -6C-10 -6 -10 30 20 34', { c: 'var(--accent)', m: 'aa', w: 1.8, d: '4 4' });
     b += R(190, 150, 380, 36, { f: 'var(--accent-weak)', sk: 'var(--accent)' });
-    b += T(380, 172, 'gradient all-reduce: every GPU ends with the identical, averaged gradient', { s: 10, c: 'var(--ink)' });
+    b += T(380, 172, 'bucketed gradient synchronization can overlap backward', { s: 10, c: 'var(--ink)' });
     return S(200, b);
   };
-  C['data-parallel-allreduce'] = 'Each graphics processing unit (GPU) replica trains on its own batch shard. A ring <b>all-reduce</b> sums and shares gradients so every replica takes the same optimiser step and stays identical.';
+  C['data-parallel-allreduce'] = 'Each graphics processing unit replica processes its example shard. DDP reduces gradient buckets, potentially overlapping backward computation. The ring pictured is one collective implementation; communication can dominate. Replicas apply synchronized updates under the chosen numerical/runtime assumptions.';
 
   V['zero-sharding'] = function (u) {
     var b = D(u, 'ar'), i, cols = [

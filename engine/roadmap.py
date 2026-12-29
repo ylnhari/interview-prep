@@ -48,6 +48,7 @@ const C=w.PREP_CONTENT; if(C.useCore&&w.PREP_CORE) C.useCore.forEach(id=>{ if(w.
 C.topics.forEach(t=>{t.learn=t.learn||[];t.activities=t.activities||[];});
 const OV=w.PREP_OVERLAYS||C.overlays||{}; Object.keys(OV).forEach(id=>{const t=C.topics.find(x=>x.id===id); if(!t) return; const o=OV[id]||{}; if(o.learn){let lf=-1;t.learn.forEach((c,i)=>{if(c.part==='field')lf=i;}); o.learn.forEach((c,k)=>t.learn.splice(lf+1+k,0,c));} if(o.activities) t.activities=t.activities.concat(o.activities); if(o.sayItOutLoud) t.sayItOutLoud=o.sayItOutLoud;});
 const byId=Object.fromEntries(C.topics.map(t=>[t.id,t]));
+if(C.meta&&C.meta.id==='course') C.topics.forEach(t=>{t.activities=t.activities.filter(a=>!Object.hasOwn(C.lessonRedirects||{},t.id+'/'+a.id));});
 const groups=(C.groups||[{id:'all',label:'Chapters',ids:C.topics.map(t=>t.id)}]).map(g=>({id:g.id,label:g.label,sub:g.sub||'',chapters:g.ids.filter(i=>byId[i]).map(i=>({id:i,title:byId[i].title,level:byId[i].level||'good',levelLabel:byId[i].levelLabel||'',kind:byId[i].kind||'',sections:byId[i].learn.map(c=>({id:c.id,title:c.title,part:c.part||'',link:!!(c.link&&c.link.url)})),exercises:byId[i].activities.length,hasSay:!!byId[i].sayItOutLoud}))}));
 console.log(JSON.stringify({meta:C.meta||{},interviewAt:C.interviewAt||null,hasInterviewer:!!C.interviewer,groups,glossary:!!(C.glossary&&C.glossary.length)}));
 """
@@ -98,18 +99,18 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-body)
 a{color:var(--accent)}
 a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
 [hidden]{display:none!important}
-.top{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--border)}
-.top-inner{max-width:1680px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.top{position:sticky;top:var(--site-bar-h,0px);z-index:10;background:var(--bg);border-bottom:1px solid var(--border)}
+.top-inner{width:100%;max-width:var(--site-max-w,none);margin:0 auto;padding:10px var(--site-gutter,clamp(14px,2.5vw,40px));display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .top .site{font-family:var(--font-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-dim);text-decoration:none;margin-right:auto}
 .tabs{display:flex;gap:4px;flex-wrap:wrap}
 .tabs a{font-size:12.5px;font-weight:600;text-decoration:none;color:var(--ink-dim);padding:5px 10px;border-radius:999px;border:1px solid transparent}
 .tabs a:hover{color:var(--accent);background:var(--accent-weak)}
 .tabs a.cur{color:var(--accent-ink);background:var(--accent-weak)}
-.wrap{max-width:1680px;margin:0 auto;padding:24px 20px 64px}
+.wrap{width:100%;max-width:var(--site-max-w,none);margin:0 auto;padding:24px var(--site-gutter,clamp(14px,2.5vw,40px)) 64px}
 .hero{max-width:none;margin-bottom:18px}
 .hero .eb{font-family:var(--font-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent-ink)}
 .hero h1{font-family:var(--font-display);font-size:clamp(28px,2.6vw+14px,40px);line-height:1.12;letter-spacing:-.025em;margin:6px 0 8px;text-wrap:balance}
-.hero p{font-size:16.5px;line-height:1.6;color:var(--ink-dim);margin:0 0 12px}
+.hero p{font-size:16.5px;line-height:1.6;color:var(--ink-dim);margin:0 0 12px;max-width:var(--site-measure,70ch)}
 .hero .cta{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap}
 .hero .cta > *{min-width:0;max-width:100%}
 .path,.track,.pack{min-width:0;max-width:100%}
@@ -130,7 +131,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-off
 .legend .sw.danger{background:var(--danger)}.legend .sw.warning{background:var(--warning)}.legend .sw.good{background:var(--good)}
 .legend .tk{font-family:var(--font-mono);color:var(--good);font-size:12px}
 .legend .bar{width:36px;height:4px;display:inline-block}
-.pack{margin-bottom:44px;scroll-margin-top:64px}
+.pack{margin-bottom:44px;scroll-margin-top:calc(64px + var(--site-bar-h,0px))}
 .pack .ph{display:flex;align-items:flex-end;gap:12px 20px;flex-wrap:wrap;margin-bottom:6px}
 .pack .ph .t{margin-right:auto;min-width:0}
 .pack .eb{font-family:var(--font-mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-dim)}
@@ -171,7 +172,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-off
 .secs li.done a{color:var(--good)}.secs li.done .n{color:var(--good)}
 .secs li.x a{color:var(--accent-ink)}
 .secs li.x .n{color:var(--accent-ink)}
-footer{max-width:1680px;margin:0 auto;padding:16px 20px 48px;border-top:1px solid var(--border);font-size:12px;line-height:1.5;color:var(--ink-dim);font-family:var(--font-mono)}
+footer{width:100%;max-width:var(--site-max-w,none);margin:0 auto;padding:16px var(--site-gutter,clamp(14px,2.5vw,40px)) 48px;border-top:1px solid var(--border);font-size:12px;line-height:1.5;color:var(--ink-dim);font-family:var(--font-mono)}
 """
 
 PROMISE = ("Production ML, foundations, LLM systems and decision systems, with the system design and coding "
@@ -286,6 +287,9 @@ def render_index(entries):
              '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>',
              '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">',
              "<style>" + CSS + "</style>"]
+    public = len(entries) == 1 and entries[0]["pack"] == "course"
+    if public:
+        parts.append("<style>.role-paths{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px;margin:24px 0}.role-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px;min-width:0}.role-card h3{margin:0 0 8px}.role-card p{font-size:14px;color:var(--ink-dim)}.catalog-search{width:100%;font:inherit;padding:14px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--ink);margin:10px 0 24px}.ch .secs{display:none}.ch:focus-within .secs{display:block}.ch a:focus-visible,.role-card a:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:4px}.ch[hidden],.track[hidden]{display:none}.top .site{font-size:14px}@media(prefers-reduced-motion:reduce){*{transition:none!important}}</style>")
     tabs = ""
     if multi:
         tabs = '<nav class="tabs" aria-label="Courses">%s</nav>' % "".join(
@@ -295,7 +299,14 @@ def render_index(entries):
     parts.append('<div class="hero"><div class="eb">Free study path</div><h1>%s</h1><p>%s</p>'
                  '<div class="cta"><a class="btn" id="continue" href="#"><span><span class="k">Start the course</span><br><span class="v"></span></span>&rarr;</a>'
                  '<span class="stats"><b>%d</b> track%s &middot; <b>%d</b> chapters &middot; <b>%d</b> sections &middot; <b>%d</b> exercises</span></div></div>' % (
-                     esc(course_title), esc(PROMISE), n_tr, "" if n_tr == 1 else "s", n_ch, n_sec, n_ex))
+                     esc(course_title), esc("Visual explanations and original experiments for ML, AI, forward-deployed and staff engineering. Build tests, evaluations, decisions and runbooks; practise explaining the trade-offs." if public else PROMISE), n_tr, "" if n_tr == 1 else "s", n_ch, n_sec, n_ex))
+    if public:
+        js = "const fs=require('fs'),w={};new Function('window',fs.readFileSync(process.argv[1],'utf8'))(w);console.log(JSON.stringify(w.PREP_CONTENT.paths));"
+        paths = json.loads(subprocess.check_output(["node", "-e", js, os.path.join(ROOT,"packs","course","content.js")], encoding="utf-8"))
+        parts.append('<section aria-labelledby="path-title"><h2 id="path-title">Choose a recommended path</h2><p>Change the order, not your access. Skip ahead and browse every chapter. Question banks are optional review.</p><div class="role-paths">')
+        for path in paths:
+            parts.append('<article class="role-card"><h3>%s</h3><p>%s</p><a class="btn quiet" href="course.html?role=%s#home">Explore this path &rarr;</a></article>' % (esc(path['label']),esc(path['capstone']),esc(path['id'])))
+        parts.append('</div></section><p><a class="btn quiet" href="course.html#coding-drills/cdr-diagnostic">Open coding practice</a> <a class="btn quiet" href="course.html#scenario-questions/sq-discovery-pilot-handoff">Try a delivery case</a> <a class="btn quiet" href="course.html#system-design-cases/sdc-enterprise-features">Design a multi-tenant feature system</a></p><h2>All chapters</h2><label for="catalog-search">Find a concept, chapter or task</label><input class="catalog-search" id="catalog-search" type="search" placeholder="Try SQL, feature, retrieval or incident"><p id="catalog-empty" hidden>No matching chapter or lesson. Try a related concept, or clear the search to browse all chapters.</p>')
     parts.append('<details class="legend"><summary>How to read this roadmap</summary><div class="legend-body">'
                  '<span class="lg"><span class="sw danger"></span> core focus</span>'
                  '<span class="lg"><span class="sw warning"></span> recommended depth</span>'
@@ -309,6 +320,8 @@ def render_index(entries):
     parts.append("</main>")
     parts.append("<footer>Progress is read from what this browser has saved. Open a chapter page once and it will show up here, or import a saved progress file on that page.</footer>")
     parts.append("<script>" + SCRIPT + "</script>")
+    if public:
+        parts.append(r"""<script>(function(){var q=document.getElementById('catalog-search');q.addEventListener('input',function(){var words=q.value.toLowerCase().trim().split(/\s+/).filter(Boolean),n=0;document.querySelectorAll('.ch').forEach(function(c){var text=c.textContent.toLowerCase();c.hidden=!words.every(function(w){return text.includes(w)});if(!c.hidden)n++});document.querySelectorAll('.track').forEach(function(t){t.hidden=!Array.from(t.querySelectorAll('.ch')).some(function(c){return !c.hidden})});document.getElementById('catalog-empty').hidden=n>0});var c=document.getElementById('continue'),raw;try{raw=localStorage.getItem('prep-course-last-route')}catch(e){}if(c&&typeof raw==='string'&&/^[a-z0-9-]+(?:\/[a-z0-9-]+)?$/.test(raw)){var chapter=raw.split('/')[0],link=Array.from(document.querySelectorAll('.ch a')).find(function(a){return a.getAttribute('href')==='course.html#'+chapter});if(link){c.href='course.html#'+raw;c.querySelector('.k').textContent='Resume your last chapter';c.querySelector('.v').textContent=link.textContent;}}document.querySelector('.site').textContent='Open ML + AI course';})();</script>""")
     return ascii_only("\n".join(parts))
 
 
