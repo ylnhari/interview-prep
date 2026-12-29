@@ -85,9 +85,9 @@ to test access rules using the local Firestore emulator. See
 ## Public sync and Pages release boundaries
 
 1. A pull request to `main` runs only secret-free checks. It must not receive Firebase service-account credentials, deploy rules, or write progress.
-2. A reviewed merge runs the static Pages build and deploys only `public-dist/`. It uses reviewed `config/public-sync.json` when present, otherwise a guest build; a present malformed file fails instead of falling back. It never writes, migrates, deletes or resets progress.
+2. The canonical course is `https://ylnhari.github.io/learn/interview/`, built from this repository with `python engine/public_build.py --output-dir ../learn/interview --public-sync-config config/public-sync.json` (`config/public-sync.json` when present, otherwise a guest build; a present malformed file fails instead of falling back). A reviewed merge to `main` still builds and validates `public-dist/`, while GitHub Pages for the old `interview-prep` site deploys only `redirect-dist/` redirects (`index.html`, `course.html`, `404.html`). Neither path writes, migrates, deletes or resets progress.
 3. If Firestore rules change, an authorized operator deploys and verifies them separately after review. Do not attach rules deployment to content releases or assume a Pages success proves the rules were released.
-4. Verify the canonical Pages URL and the guest path after deployment. When optional sync is enabled, use a synthetic account only to verify the documented sign-in/save/read behavior; never use private packs or real candidate data.
+4. Verify the canonical URL (`https://ylnhari.github.io/learn/interview/`), the legacy redirects, and the guest path after deployment. When optional sync is enabled, use a synthetic account only to verify the documented sign-in/save/read behavior; never use private packs or real candidate data.
 
 The project plans for roughly 1,000 registered users, not a guaranteed daily-active-user rate, quota reservation or availability level. Monitor the separate Spark project's actual quota and errors before expanding usage.
 

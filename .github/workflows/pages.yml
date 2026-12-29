@@ -106,9 +106,11 @@ jobs:
           fi
       - name: Validate the published public course page
         run: node engine/check.js public-dist/course.html
+      - name: Build redirect-only Pages artifact for legacy site
+        run: python engine/public_build.py --redirects-only --output-dir redirect-dist
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: public-dist
+          path: redirect-dist
 
   deploy:
     needs: [build, public-rules]

@@ -44,7 +44,7 @@ for(const topic of ctx.orderedTopics()){
 for(const path of C.paths){ctx.roleId=path.id;const sequence=ctx.recommendedTopics().flatMap(topic=>ctx.lessonSections(topic).map(section=>({topic,section})));for(const [i,x]of sequence.entries()){const nav=ctx.renderLessonNav(x.topic,x.section),links=nav.children.filter(n=>n.tag==='a');if(i)assert.equal(links[0].href,'#'+sequence[i-1].topic.id+'/'+sequence[i-1].section.id);if(i<sequence.length-1)assert.equal(links.at(-1).href,'#'+sequence[i+1].topic.id+'/'+sequence[i+1].section.id);assert.equal(ctx.chapterNumber(x.topic.id),ctx.orderedTopics().indexOf(x.topic)+1);}}
 // Direct URL transitions and Back/Forward restore the requested lesson identity.
 for(const route of ['#coding-drills/cdr-binary-search','#scenario-questions/sq-3','#coding-drills/cdr-binary-search']){location.hash=route;ctx.applyHash();ctx.renderBook();assert.equal(book.children[0].id,'sec-'+route.split('/')[1]);}
-assert(persists>=391);assert.match(shell,/\.lesson-video[^}]*aspect-ratio:16\/9/);assert.match(shell,/max-width:940px/);assert.match(shell,/grid-template-columns:245px minmax\(0,1fr\)/);
+assert(persists>=391);assert.match(shell,/\.lesson-video[^}]*aspect-ratio:16\/9/);assert.match(shell,/max-width:940px/);assert.match(shell,/grid-template-columns:var\(--site-rail-w, 208px\) minmax\(0,1fr\)/);
 console.log('Single-view primary content, canonical numbering, completion, valid/invalid deep links, history routes and four role sequences passed: '+count+' retained lesson/practice routes.');
 const codingTopic=ctx.topicById('coding-drills');
 const codingIntroduction=all(ctx.renderLesson(codingTopic,codingTopic.learn[0]));

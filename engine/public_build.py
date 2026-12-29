@@ -2,6 +2,8 @@
 
 Usage: python engine/public_build.py [--output-dir public-dist] [--base-url https://.../]
                                     [--public-sync-config public-sync.json]
+       python engine/public_build.py --redirects-only [--output-dir redirect-dist]
+                                    [--base-url https://.../]
 
 The default artifact is fully functional for guests: progress stays in the
 browser and export/import remain available.  An explicitly supplied, typed
@@ -10,6 +12,7 @@ adapter.  This builder never accepts owner ``PREP_CLOUD`` configuration.
 """
 import argparse
 import html
+import json
 import os
 from pathlib import Path
 import re
@@ -19,8 +22,13 @@ import sys
 import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_BASE_URL = "https://ylnhari.github.io/interview-prep/"
+DEFAULT_BASE_URL = "https://ylnhari.github.io/learn/interview/"
 PUBLIC_FILES = {"index.html", "course.html", "robots.txt", "sitemap.xml"}
+REDIRECT_FILES = {"index.html", "course.html", "404.html"}
+LEARN_CHROME_TAGS = (
+    '<link rel="stylesheet" href="../assets/site.css">\n'
+    '<script src="../assets/site.js"></script>\n'
+)
 PUBLIC_PROGRESS_MARKER = "/*__PUBLIC_PROGRESS__*/"
 PUBLIC_PROGRESS_CONFIG_GLOBAL = "window.PREP_PUBLIC_PROGRESS_CONFIG"
 PUBLIC_FIREBASE_KEYS = {"apiKey", "authDomain", "projectId", "appId", "messagingSenderId"}
@@ -54,6 +62,15 @@ def add_metadata(page, *, title, canonical, description=DESCRIPTION):
          html.escape(canonical, quote=True))
     page = page.replace("</title>", "</title>\n" + tags, 1)
     return page
+
+
+def add_learn_chrome(page):
+    """Include the Learn portal top bar and unified theme script with relative paths."""
+    if "</head>" not in page:
+        raise ValueError("generated HTML has no head end tag")
+    if "../assets/site.css" in page or "../assets/site.js" in page:
+        return page
+    return page.replace("</head>", LEARN_CHROME_TAGS + "</head>", 1)
 
 
 def ensure_html_document(page):
@@ -153,7 +170,7 @@ def strip_owner_progress(page, root):
     return page.replace(owner_script, "", 1)
 
 
-def output_names(directory):
+def output_names(directory, allowed_files=PUBLIC_FILES):
     if not directory.exists():
         return set()
     names = set()
@@ -164,7 +181,7 @@ def output_names(directory):
             names.add(path.relative_to(directory).as_posix())
         elif path.is_dir():
             raise ValueError("public output contains an unexpected directory: " + path.relative_to(directory).as_posix())
-    unexpected = names - PUBLIC_FILES
+    unexpected = names - allowed_files
     if unexpected:
         raise ValueError("public output contains unexpected files: " + ", ".join(sorted(unexpected)))
     return names
@@ -199,6 +216,78 @@ def make_sitemap(base_url):
     return ET.tostring(urlset, encoding="unicode", xml_declaration=True) + "\n"
 
 
+def _prepare_output_dir(root, output_dir, default_name, allowed_files):
+    """Validate and resolve a clean output directory isolated from repo internals."""
+    output_dir = Path(output_dir or root / default_name)
+    reject_reparse_path(output_dir)
+    output_dir = output_dir.resolve()
+    protected = [root / "packs", root / "local", root / "dist", root / ".git"]
+    if output_dir == root or output_dir in root.parents or any(
+            output_dir == p or p in output_dir.parents or output_dir in p.parents for p in protected):
+        raise ValueError("public output directory must be separate from packs, local, and dist")
+    output_names(output_dir, allowed_files=allowed_files)
+    return output_dir
+
+
+def make_redirect_page(target_url, *, title="Interview Prep has moved to Learn",
+                       heading="Interview Prep has moved"):
+    """Return a minimal ASCII redirect page preserving query and hash with no-JS fallback."""
+    escaped_url = html.escape(target_url, quote=True)
+    escaped_title = html.escape(title)
+    escaped_heading = html.escape(heading)
+    js_target = json.dumps(target_url, ensure_ascii=True).replace("<", "\\u003c")
+    return (
+        "<!doctype html>\n"
+        '<html lang="en">\n'
+        "<head>\n"
+        '<meta charset="utf-8">\n'
+        '<meta name="viewport" content="width=device-width,initial-scale=1">\n'
+        f"<title>{escaped_title}</title>\n"
+        '<meta name="robots" content="noindex">\n'
+        f'<link rel="canonical" href="{escaped_url}">\n'
+        f'<meta http-equiv="refresh" content="0; url={escaped_url}">\n'
+        f"<script>location.replace({js_target} + location.search + location.hash);</script>\n"
+        "</head>\n"
+        "<body>\n"
+        f"<main><h1>{escaped_heading}</h1>"
+        f'<p>Continue to <a href="{escaped_url}">{escaped_url}</a>.</p></main>\n'
+        "</body>\n"
+        "</html>\n"
+    )
+
+
+def build_redirects(root=ROOT, output_dir=None, base_url=DEFAULT_BASE_URL):
+    """Build small redirect-only pages for the retired GitHub Pages site."""
+    root = Path(root).resolve()
+    base_url = validate_base_url(base_url)
+    output_dir = _prepare_output_dir(root, output_dir, "redirect-dist", REDIRECT_FILES)
+    output_dir.mkdir(parents=True, exist_ok=True)
+    pages = {
+        "index.html": make_redirect_page(
+            base_url,
+            title="Interview Prep has moved to Learn",
+            heading="Interview Prep has moved",
+        ),
+        "course.html": make_redirect_page(
+            base_url + "course.html",
+            title="Interview Prep course has moved to Learn",
+            heading="Interview Prep course has moved",
+        ),
+        "404.html": make_redirect_page(
+            base_url,
+            title="Interview Prep has moved to Learn",
+            heading="Page moved to Learn",
+        ),
+    }
+    for name, content in pages.items():
+        (output_dir / name).write_text(content, encoding="ascii")
+    names = output_names(output_dir, allowed_files=REDIRECT_FILES)
+    if names != REDIRECT_FILES:
+        raise ValueError("redirect output is incomplete: " + ", ".join(sorted(REDIRECT_FILES - names)))
+    print("redirect build: %s -> %s" % (", ".join(sorted(names)), output_dir))
+    return 0
+
+
 def build_public(root=ROOT, output_dir=None, base_url=DEFAULT_BASE_URL, cloud_config_path=None,
                  public_sync_config_path=None):
     if cloud_config_path is not None:
@@ -206,15 +295,8 @@ def build_public(root=ROOT, output_dir=None, base_url=DEFAULT_BASE_URL, cloud_co
     root = Path(root).resolve()
     public_sync_config = (read_public_sync_config(public_sync_config_path)
                           if public_sync_config_path is not None else None)
-    output_dir = Path(output_dir or root / "public-dist")
-    reject_reparse_path(output_dir)
-    output_dir = output_dir.resolve()
     base_url = validate_base_url(base_url)
-    protected = [root / "packs", root / "local", root / "dist", root / ".git"]
-    if output_dir == root or output_dir in root.parents or any(
-            output_dir == p or p in output_dir.parents or output_dir in p.parents for p in protected):
-        raise ValueError("public output directory must be separate from packs, local, and dist")
-    output_names(output_dir)
+    output_dir = _prepare_output_dir(root, output_dir, "public-dist", PUBLIC_FILES)
 
     course_dir = root / "packs" / "course"
     if not (course_dir / "content.js").is_file():
@@ -238,6 +320,7 @@ def build_public(root=ROOT, output_dir=None, base_url=DEFAULT_BASE_URL, cloud_co
     course_html = add_metadata(
         course_html, title=title, canonical=base_url + "course.html",
         description="Learn ML and AI engineering through visual explanations, original interactive experiments and evidence-producing practice.")
+    course_html = add_learn_chrome(course_html)
     course_html = course_html.replace("</head>", revision_tag + "</head>", 1)
     course_html = reject_cloud_config(course_html)
     course_path.write_text(course_html, encoding="utf-8")
@@ -252,13 +335,14 @@ def build_public(root=ROOT, output_dir=None, base_url=DEFAULT_BASE_URL, cloud_co
     index_html = add_metadata(
         index_html, title="ML and AI engineering | Course paths", canonical=base_url,
         description="Explore recommended engineering paths and all public chapters, with chapters, sections and browser-saved progress.")
+    index_html = add_learn_chrome(index_html)
     index_html = index_html.replace("</head>", revision_tag + "</head>", 1)
     index_html = reject_cloud_config(index_html)
     (output_dir / "index.html").write_text(index_html, encoding="utf-8")
     (output_dir / "robots.txt").write_text(
         "User-agent: *\nAllow: /\nSitemap: " + base_url + "sitemap.xml\n", encoding="ascii")
     (output_dir / "sitemap.xml").write_text(make_sitemap(base_url), encoding="utf-8")
-    names = output_names(output_dir)
+    names = output_names(output_dir, allowed_files=PUBLIC_FILES)
     if names != PUBLIC_FILES:
         raise ValueError("public output is incomplete: " + ", ".join(sorted(PUBLIC_FILES - names)))
     print("public build: course only -> %s" % output_dir)
@@ -267,12 +351,19 @@ def build_public(root=ROOT, output_dir=None, base_url=DEFAULT_BASE_URL, cloud_co
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output-dir", default=str(ROOT / "public-dist"))
+    parser.add_argument("--output-dir", default=None)
     parser.add_argument("--base-url", default=DEFAULT_BASE_URL)
     parser.add_argument("--public-sync-config",
                         help="JSON containing only typed public Firebase web settings")
+    parser.add_argument("--redirects-only", action="store_true",
+                        help="Build only redirect pages (index.html, course.html, 404.html) for the old site")
     args = parser.parse_args(argv)
-    return build_public(output_dir=args.output_dir, base_url=args.base_url,
+    if args.redirects_only:
+        if args.public_sync_config is not None:
+            parser.error("--redirects-only does not accept --public-sync-config")
+        return build_redirects(output_dir=args.output_dir, base_url=args.base_url)
+    return build_public(output_dir=args.output_dir or str(ROOT / "public-dist"),
+                        base_url=args.base_url,
                         public_sync_config_path=args.public_sync_config)
 
 

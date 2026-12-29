@@ -89,12 +89,17 @@ not place credentials in a workflow, repository, issue or pull request.
 
 Pull requests to `main` run secret-free checks. They always build a guest
 artifact and additionally build the configured artifact when the reviewed
-public config exists. After review, a merge builds the static `public-dist/`
-artifact and deploys it to the existing GitHub Pages URL. A malformed present
-configuration fails this path; it never falls back silently. Deployment is
-content and client code only: it never imports, migrates, clears, deletes or
-writes Firestore progress. A rule change is a separate reviewed operator
-deployment, followed by its own emulator and live verification.
+public config exists. The canonical course lives at
+`https://ylnhari.github.io/learn/interview/` (built with
+`python engine/public_build.py --output-dir ../learn/interview --public-sync-config config/public-sync.json`).
+After review, a merge still builds and validates the static `public-dist/`
+artifact, while GitHub Pages for the old `interview-prep` site deploys only the
+`redirect-dist/` redirects (`index.html`, `course.html`, `404.html`) to
+`https://ylnhari.github.io/learn/interview/`. A malformed present configuration
+fails this path; it never falls back silently. Deployment is content and client
+code only: it never imports, migrates, clears, deletes or writes Firestore
+progress. A rule change is a separate reviewed operator deployment, followed by
+its own emulator and live verification.
 
 The planning target is approximately 1,000 registered users. It is not a daily
 active-user commitment, a Firebase Spark quota reservation, or an availability

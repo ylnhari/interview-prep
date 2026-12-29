@@ -32,6 +32,7 @@
         id: 'cache-1',
         part: 'field',
         title: 'Where caches live',
+        viz: 'cache-layers',
         body: `<p>A request can pass through several caches before it ever reaches a database, and each one exists to remove load from a different, slower thing behind it.</p>
 <p><b>Browser cache.</b> The user's own browser stores a response locally, controlled by HTTP headers like <code>Cache-Control</code> and <code>ETag</code>. It solves the round trip to the network entirely - a hit never leaves the device. It only helps that one user, and only for content that is safe to reuse across their own repeated visits.</p>
 <p><b>CDN (content delivery network).</b> A globally distributed set of edge servers, positioned close to users, that cache content on the network's behalf. It solves distance: a user in another country reads from a nearby edge location instead of crossing the ocean to the origin. It is shared across every user near that edge, which is why it works best for content that is the same for everyone - images, scripts, and API responses that do not depend on who is asking.</p>

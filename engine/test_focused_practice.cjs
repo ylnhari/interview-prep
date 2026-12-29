@@ -35,6 +35,7 @@ let links = 0;
 for (const file of ['core/zz-interview-practice.js','packs/course/content.js']) {
   const text = fs.readFileSync(path.join(root,file),'utf8');
   for (const match of text.matchAll(/href=["']#([\w-]+)(?:\/([\w-]+))?["']/g)) {
+    if (match[1] === 'home' && !match[2]) { links++; continue; } // course home route, not a topic
     const t = topics[match[1]]; assert(t, 'missing topic: '+match[1]);
     if (match[2]) assert([...t.learn,...t.activities].some(s => s.id === match[2]), 'missing section: '+match[0]);
     links++;
