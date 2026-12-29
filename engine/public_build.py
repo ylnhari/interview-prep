@@ -288,6 +288,32 @@ def build_redirects(root=ROOT, output_dir=None, base_url=DEFAULT_BASE_URL):
     return 0
 
 
+def source_revision(root):
+    """Return the HEAD commit SHA, appending -dirty when the working tree has changes."""
+    try:
+        revision = subprocess.check_output(
+            ["git", "-C", str(root), "rev-parse", "HEAD"],
+            encoding="ascii", stderr=subprocess.DEVNULL).strip()
+    except (OSError, subprocess.CalledProcessError):
+        return ""
+    if not re.fullmatch(r"[a-f0-9]{40}", revision):
+        return ""
+    try:
+        status = subprocess.check_output(
+            ["git", "-C", str(root), "status", "--porcelain"],
+            encoding="utf-8", errors="replace", stderr=subprocess.DEVNULL)
+    except (OSError, subprocess.CalledProcessError):
+        return revision + "-dirty"
+    return revision + "-dirty" if status.strip() else revision
+
+
+def revision_meta_tag(revision):
+    """Return the prep-source-revision meta tag for a valid commit or dirty stamp."""
+    if not re.fullmatch(r"[a-f0-9]{40}(?:-dirty)?", revision):
+        return ""
+    return '<meta name="prep-source-revision" content="%s">\n' % revision
+
+
 def build_public(root=ROOT, output_dir=None, base_url=DEFAULT_BASE_URL, cloud_config_path=None,
                  public_sync_config_path=None):
     if cloud_config_path is not None:
@@ -301,17 +327,14 @@ def build_public(root=ROOT, output_dir=None, base_url=DEFAULT_BASE_URL, cloud_co
     course_dir = root / "packs" / "course"
     if not (course_dir / "content.js").is_file():
         raise FileNotFoundError("allowlisted public course is missing")
+    revision = source_revision(root)
+    revision_tag = revision_meta_tag(revision)
     output_dir.mkdir(parents=True, exist_ok=True)
     course_path = output_dir / "course.html"
     subprocess.check_call([
         sys.executable, str(root / "engine" / "build.py"), str(course_dir),
         "--out", str(course_path),
     ])
-    try:
-        revision = subprocess.check_output(["git", "-C", str(root), "rev-parse", "HEAD"], encoding="ascii", stderr=subprocess.DEVNULL).strip()
-    except (OSError, subprocess.CalledProcessError):
-        revision = ""
-    revision_tag = '<meta name="prep-source-revision" content="%s">\n' % revision if re.fullmatch(r"[a-f0-9]{40}", revision) else ""
     course_html = course_path.read_text(encoding="utf-8")
     course_html = ensure_html_document(course_html)
     course_html = strip_owner_progress(course_html, root)

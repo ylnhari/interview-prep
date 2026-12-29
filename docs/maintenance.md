@@ -41,6 +41,7 @@ node engine/check.js public-dist/course.html
 node engine/test_io.js
 node engine/test_public_progress.js
 node engine/test_public_shell_behavior.cjs
+node engine/test_review_layout.cjs
 node engine/test_rag_architecture.cjs
 python -m unittest engine.test_public_build
 node engine/test_teaching_order.cjs

@@ -72,6 +72,10 @@ python engine/public_build.py --output-dir ../learn/interview --public-sync-conf
 node engine/check.js ../learn/interview/course.html
 ```
 
+## Turn review findings into checks
+
+When a review finds a mistake that code can verify, add a test for it in the same change and run it before pushing. List findings that cannot be checked by code in the report.
+
 ## Living artifacts
 
 - The canonical public course lives at `https://ylnhari.github.io/learn/interview/` (published into `../learn/interview/` using the publish step above).
