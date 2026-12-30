@@ -261,4 +261,14 @@ assert.equal(
   (pyResult && (pyResult.stderr || (pyResult.error && pyResult.error.message) || pyResult.stdout)) || 'python execution failed'
 );
 
+// Text runs the full width of its column: no reading-measure cap on any text rule.
+assert.match(css, /--measure\s*:\s*none\s*;/, '--measure must stay none');
+for (const rule of rules) {
+  const name = rule.selectors.join(', ');
+  if (!/\.prose|\.home-intro|\.course-home h2|\.deeper|\.mcq|\.model|\.say|\.why|\.pd|\.sub|\.cap/.test(name)) continue;
+  for (const { prop, val } of parseDecls(rule.body)) {
+    if (prop === 'max-width') assert.ok(/^(none|100%|var\(--measure\))$/.test(val), `text rule "${name}" caps its width at ${val}`);
+  }
+}
+
 console.log('Layout review checks passed: public course-home inline padding is 0 and public build stamp tracks git HEAD with -dirty detection.');
